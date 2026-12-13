@@ -1,8 +1,8 @@
 ---
-title: HashMap源码解析
-description: HashMap 的底层结构、hash 扰动函数、put 流程、树化条件与 resize 扩容，知识点对应 JDK8 源码逐段拆解。
+title: HashMap 为什么扩容是 2 倍：查完 JDK8 源码后，我这样理解
+description: 为什么数组长度非得是 2 的幂，链表超过 8 且数组超过 64 才转红黑树？顺着 JDK8 源码把哈希扰动、put 与 resize 扩容逐段理清。
 pubDate: 2026-09-08
-category: 技术博客
+category: Java 集合
 tags: [Java, HashMap, 集合]
 mood: "沉淀中"
 ---

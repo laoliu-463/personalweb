@@ -1,88 +1,68 @@
-// 使用 Playwright browser_run_code 的 filename 参数运行。
+// 全站浏览器验收脚本：落寞的温柔个人求职 + 知识讲解网站（紫藤花棚首屏 + 单页滚动叙事）。
+
 async (page) => {
-  const check = (condition, message) => { if (!condition) throw new Error(message); };
+  const check = (condition, message) => {
+    if (!condition) throw new Error(message);
+  };
   const origin = 'http://127.0.0.1:4321';
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(origin + '/articles/');
-  const articlePath = await page.locator('.article-row').first().getAttribute('href');
-  check(articlePath, '文章列表没有正文入口');
-  const routes = ['/', '/projects/', '/articles/', '/about/', articlePath];
-  const results = [];
-  for (const width of [1440, 390, 320]) {
-    await page.setViewportSize({ width, height: 1000 });
-    for (const route of routes) {
-      const response = await page.goto(origin + route);
-      check(response?.ok(), route + ' 无法访问');
-      await page.locator('.scene-image').evaluate(node => node.decode());
-      await page.waitForFunction(() => document.querySelector('[data-desk-scene]')?.dataset.running === 'true');
-      const state = await page.evaluate(() => ({
-        headers: document.querySelectorAll('.site-header').length,
-        footers: document.querySelectorAll('.site-footer').length,
-        activeLinks: document.querySelectorAll('.site-nav [aria-current="page"]').length,
-        controls: document.querySelectorAll('.lamp-toggle,.motion-button,.lamp-off,#mood-widget').length,
-        overflow: document.documentElement.scrollWidth > innerWidth,
-        background: getComputedStyle(document.documentElement).backgroundColor,
-        heading: document.querySelector('h1')?.textContent,
-        imageWidth: document.querySelector('.scene-image').getBoundingClientRect().width,
-        audioPaused: document.querySelector('audio').paused,
-        oldBackdrop: !!document.querySelector('.grain,.scenery-canvas,.glass-panel'),
-      }));
-      check(state.headers === 1 && state.footers === 1, route + ' 没有共用导航或页脚');
-      check(state.activeLinks === 1, route + ' 导航状态不正确');
-      check(state.controls === 0, route + ' 仍有动效或灯光开关');
-      check(!state.overflow, width + 'px 的 ' + route + ' 横向溢出');
-      check(state.background === 'rgb(238, 237, 231)', route + ' 配色没有统一');
-      check(state.heading && state.imageWidth > 100 && state.audioPaused && !state.oldBackdrop, route + ' 页面内容或媒体状态不正确');
-      results.push({ width, route, passed: true });
+  const externalRequests = [];
+  page.on('request', req => {
+    const url = req.url();
+    if (!url.startsWith(origin) && !url.startsWith('data:') && !url.startsWith('blob:')) {
+      externalRequests.push(url);
     }
-  }
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(origin + '/');
-  await page.locator('.scene-image').evaluate(node => node.decode());
-  await page.waitForFunction(() => document.querySelector('[data-desk-scene]').dataset.running === 'true');
-  const steam = await page.evaluate(async () => {
-    const canvas = document.querySelector('canvas.steam');
-    const gl = canvas.getContext('webgl');
-    if (!gl) return false;
-    const buffer = new Uint8Array(canvas.width * canvas.height * 4);
-    const values = new Set();
-    for (let i = 0; i < 40; i++) {
-      await new Promise(resolve => requestAnimationFrame(resolve));
-      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, buffer);
-      let total = 0;
-      for (let p = 3; p < buffer.length; p += 4) total += buffer[p];
-      if (total > 0) values.add(total);
-      if (values.size >= 3) return true;
-    }
-    return false;
   });
-  check(steam, '热气没有持续绘制');
-  const before = await page.locator('canvas.rain').evaluateAll(nodes => nodes.map(node => node.toDataURL()));
-  await page.evaluate(async () => { for (let i = 0; i < 12; i++) await new Promise(resolve => requestAnimationFrame(resolve)); });
-  const after = await page.locator('canvas.rain').evaluateAll(nodes => nodes.map(node => node.toDataURL()));
-  check(before.every((value, i) => value !== after[i]), '雨滴没有持续运动');
-  await page.getByRole('link', { name: '看看我的作品' }).click();
-  check(await page.locator('[data-desk-scene]').getAttribute('data-running') === 'true', '滚动后环境动效停止');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  check(await page.locator('canvas.rain,canvas.steam').evaluateAll(nodes => nodes.every(node => getComputedStyle(node).display !== 'none')), '环境效果没有按要求持续显示');
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '文字', exact: true }).click();
-  await page.waitForURL('**/articles/');
-  await page.locator('.article-row').first().click();
-  await page.waitForURL('**' + articlePath);
-  check(await page.locator('.article-prose').innerText(), '正文为空');
-  const toc = page.locator('.article-toc a');
-  if (await toc.count()) {
-    const hash = await toc.first().getAttribute('href');
-    check(await page.locator(hash).count() === 1, '目录没有指向正文标题');
+
+  // 1) 三端视口首页检查：无横向溢出、30秒关键求职信息完整、无旧署名与资料站目录
+  for (const vp of [
+    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'tablet', width: 768, height: 1024 },
+    { name: 'phone', width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    const res = await page.goto(origin + '/');
+    check(res?.ok(), `首页在 ${vp.name} 无法访问`);
+    const info = await page.evaluate(() => ({
+      overflowX: document.documentElement.scrollWidth > window.innerWidth,
+      text: document.body.innerText,
+      hasAudio: !!document.querySelector('audio, #music-toggle, #sound'),
+      hasCanvas: !!document.querySelector('.js-canvas-container canvas'),
+    }));
+    check(!info.overflowX, `首页在 ${vp.name} 出现横向溢出`);
+    check(info.text.includes('落寞的温柔'), '缺少站主昵称');
+    check(info.text.includes('2028 届') && info.text.includes('Java 全栈'), '缺少岗位与阶段');
+    check(!info.text.includes('老刘') && !info.text.includes('JavaGuide') && !info.text.includes('小林'), '首页出现禁止或旧署名文本');
+    check(!info.hasAudio, '求职版仍残留音频控件');
   }
-  await page.goto(origin + '/');
-  const browser = page.context().browser();
-  const noJs = await browser.newContext({ javaScriptEnabled: false });
-  try {
-    const fallback = await noJs.newPage();
-    await fallback.goto(origin + '/articles/');
-    check(await fallback.locator('.article-row').evaluateAll(nodes => nodes.every(node => getComputedStyle(node).opacity === '1')), '禁用脚本后文章不可读');
-  } finally { await noJs.close(); }
-  return { pages: results, continuousSteam: true, continuousRain: true, noAnimationControls: true, navigation: true, articleAndToc: true, noJsReading: true };
-}
+
+  // 2) 全路由可访问与无横向溢出：作品列表、3 个独立作品详情页、知识讲解列表与筛选、文章详情与代码复制、自述
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of [
+    '/projects/',
+    '/projects/my-first-project/',
+    '/projects/personalweb/',
+    '/projects/saas/',
+    '/articles/',
+    '/about/',
+  ]) {
+    const r = await page.goto(origin + route);
+    check(r?.ok(), `${route} 访问失败`);
+    const overflowX = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    check(!overflowX, `${route} 出现横向溢出`);
+  }
+
+  // 3) 知识讲解筛选与文章代码块复制按钮检查
+  await page.goto(origin + '/articles/');
+  await page.locator('[data-filter="随笔"]').click();
+  const visibleEssay = await page.locator('#article-list .article-row:not([data-hidden="true"])').count();
+  check(visibleEssay >= 1, '主题筛选未正常工作');
+
+  await page.locator('[data-filter="Java 集合"]').click();
+  await page.locator('#article-list .article-row:not([data-hidden="true"])').first().click();
+  await page.waitForURL('**/articles/**');
+  const copyBtns = await page.locator('.code-copy-btn').count();
+  check(copyBtns >= 1, '技术文章详情页缺少代码复制按钮');
+
+  check(externalRequests.length === 0, `存在外部网络请求: ${externalRequests.join(', ')}`);
+  return { passed: true, copyBtns, externalRequests: externalRequests.length };
+};

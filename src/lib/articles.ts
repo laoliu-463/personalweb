@@ -1,15 +1,28 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-/** 获取全部文章（含随笔）并按发布时间倒序。 */
-export async function getSortedArticles(): Promise<CollectionEntry<'articles'>[]> {
+export type ArticleEntry = CollectionEntry<'articles'>;
+
+export async function getSortedArticles(): Promise<ArticleEntry[]> {
   const articles = await getCollection('articles');
   return articles.sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.id.localeCompare(b.id),
   );
 }
 
-/** 按分类获取文章并按发布时间倒序。 */
-export async function getArticlesByCategory(category: string): Promise<CollectionEntry<'articles'>[]> {
-  const articles = await getSortedArticles();
-  return articles.filter((a) => a.data.category === category);
+export async function getKnowledgeArticles(): Promise<ArticleEntry[]> {
+  const all = await getSortedArticles();
+  return all.filter(article => article.data.category !== '随笔');
+}
+
+export async function getArticleNeighbors(id: string): Promise<{
+  prev: ArticleEntry | null;
+  next: ArticleEntry | null;
+}> {
+  const all = await getSortedArticles();
+  const idx = all.findIndex(article => article.id === id);
+  if (idx === -1) return { prev: null, next: null };
+  return {
+    prev: idx > 0 ? (all[idx - 1] ?? null) : null,
+    next: idx < all.length - 1 ? (all[idx + 1] ?? null) : null,
+  };
 }

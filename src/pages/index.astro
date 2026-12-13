@@ -1,62 +1,333 @@
 ---
 import Base from '../layouts/Base.astro';
-import DeskScene from '../components/DeskScene.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import ArticleCard from '../components/ArticleCard.astro';
-import { getFeaturedProjects, mapRepoToCard } from '../lib/projects';
-import { getSortedArticles } from '../lib/articles';
-const projects = (await getFeaturedProjects(3)).map((repo, i) => mapRepoToCard(repo, i + 1));
-const posts = (await getSortedArticles()).slice(0, 4);
+import { MILESTONES, NOW_TASK, REAL_PROJECTS } from '../data/real-projects';
+import { getKnowledgeArticles } from '../lib/articles';
+import { estimateReadingMinutes } from '../lib/format';
+import {
+  CONTACT_EMAIL,
+  GITHUB_PROFILE_URL,
+  RESUME_URL,
+  SITE_IDENTITY,
+  SITE_OWNER,
+} from '../lib/config.mjs';
+
+const knowledgePosts = (await getKnowledgeArticles()).slice(0, 5);
 ---
-<Base title="老刘 · 代码与文字之间">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow entrance">代码 · 文字 · 日常 <span> / </span> DESK NOTES</p>
-      <h1 id="hero-title" class="entrance">在书桌前<br />慢慢写<span class="red-dot">。</span></h1>
-      <p class="hero-intro entrance">你好，我是老刘。<br />写下白天没说完的话，做些自己相信的事。</p>
-      <div class="hero-actions entrance"><a class="primary-link" href="#works">看看我的作品 <span>↗</span></a><a class="text-link" href="#writings">读一些文字 <span>↗</span></a></div>
-      <p class="hero-footnote entrance"><span class="tiny-line"></span>一张书桌，写代码，也写生活。</p>
+<Base
+  title={`${SITE_OWNER} · Java 全栈开发方向求职与知识讲解`}
+  description={`${SITE_OWNER}，${SITE_IDENTITY}。在代码与文字之间，慢慢长大。`}
+  backdropMode="hero"
+>
+  <!-- 1. 紫藤花棚首屏舞台 -->
+  <section class="hero-stage" id="hero-stage" aria-labelledby="hero-title">
+    <div class="shell hero-inner">
+      <p class="hero-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>{SITE_IDENTITY}</span>
+      </p>
+
+      <h1 class="hero-title" id="hero-title">
+        <span class="title-line"><span>在代码与文字之间，</span></span>
+        <span class="title-line"><span>慢慢长大。</span></span>
+      </h1>
+
+      <p class="hero-sub">
+        跟着教程做过项目，现在练习<span class="kw-mark">独立写代码</span>；<br />
+        把学懂的东西，写成别人也能看懂的讲解，能<span class="kw-mark">讲清楚</span>才算学会。
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="#works">看作品 <span aria-hidden="true">↓</span></a>
+        <a class="btn-secondary" href="#writings">读知识讲解 <span aria-hidden="true">↗</span></a>
+        <a
+          class="hero-go"
+          href="#milestones"
+          id="go"
+          aria-label="继续向下浏览成长记录（悬停可散开紫藤花棚）"
+          title="悬停散开光斑，点击向下浏览"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6" /></svg>
+        </a>
+      </div>
+
+      <div class="now-strip" id="now-strip" aria-label="当前正在做的事">
+        <div class="now-main">
+          <span class="now-tag">{NOW_TASK.label} /</span>
+          <span>{NOW_TASK.title}</span>
+        </div>
+        <div class="now-steps" aria-live="off">
+          {NOW_TASK.steps.map((step, idx) => (
+            <>
+              <span class="now-step" data-now-step={idx} data-current={idx === 0 ? 'true' : 'false'}>
+                {step}
+              </span>
+              {idx < NOW_TASK.steps.length - 1 && <span aria-hidden="true">→</span>}
+            </>
+          ))}
+        </div>
+      </div>
     </div>
-    <DeskScene />
   </section>
-  <div class="section-divider shell"><span>向下，看看最近在做什么</span><span>SCROLL TO EXPLORE ↓</span></div>
-  <section id="works" class="content-section shell">
-    <div class="section-heading" data-reveal><div><p class="eyebrow">01 / SELECTED WORKS</p><h2>把想法，做出来。</h2></div><a class="text-link" href="/projects/">全部作品 <span>↗</span></a></div>
-    <div class="project-grid">{projects.map(project => <ProjectCard {...project} />)}</div>
+
+  <!-- 2. 当前状态 / 成长记录 -->
+  <section id="milestones" class="home-section shell" aria-labelledby="milestones-heading">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow">01 / NOW &amp; MILESTONES</p>
+        <h2 id="milestones-heading">当前状态与成长记录</h2>
+      </div>
+      <span class="section-count">真实阶段 · 无虚假进度条</span>
+    </div>
+
+    <div class="milestone-list">
+      {MILESTONES.map(item => (
+        <article class="milestone-row" data-reveal>
+          <span class="milestone-date">{item.date}</span>
+          <span class="milestone-status">{item.status}</span>
+          <div class="milestone-body">
+            <h3>{item.title}</h3>
+            <p>{item.goal}</p>
+            {item.evidenceLabel && (
+              <p class="milestone-evidence">
+                证据记录：
+                {item.evidenceHref ? (
+                  <a href={item.evidenceHref}>{item.evidenceLabel} ↗</a>
+                ) : (
+                  <span>{item.evidenceLabel}</span>
+                )}
+              </p>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
   </section>
-  <section id="writings" class="content-section shell">
-    <div class="section-heading" data-reveal><div><p class="eyebrow">02 / RECENT WRITING</p><h2>一些文字，一些思考。</h2></div><a class="text-link" href="/articles/">全部文章 <span>↗</span></a></div>
-    {posts.map(post => <ArticleCard id={post.id} {...post.data} />)}
+
+  <!-- 3. 作品 -->
+  <section id="works" class="home-section shell" aria-labelledby="works-heading">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow">02 / PROJECTS</p>
+        <h2 id="works-heading">真实作品与复盘</h2>
+      </div>
+      <a class="text-link" href="/projects/">全部作品与详情 <span>↗</span></a>
+    </div>
+
+    <div class="project-index">
+      {REAL_PROJECTS.map(project => (
+        <article class="project-item" data-reveal>
+          <div class="project-col-meta">
+            <span class="project-no">{project.index}</span>
+            <span class="project-year">{project.year}</span>
+          </div>
+          <div>
+            <div class="project-head">
+              <h3>
+                <a class="project-title-link" href={`/projects/${project.slug}/`}>
+                  <span>{project.name}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </h3>
+              <div class="project-badges">
+                {project.isTutorial && <span class="badge-tutorial">教程学习项目</span>}
+                <span class="badge-type">{project.type}</span>
+                <span class="badge-type">{project.status}</span>
+              </div>
+            </div>
+
+            <p class="project-summary">{project.summary} {project.summaryTwo}</p>
+
+            <dl class="project-notes">
+              <div class="project-note-block">
+                <dt>学到了什么</dt>
+                <dd>{project.learned}</dd>
+              </div>
+              <div class="project-note-block">
+                <dt>自己改过 / 下一步准备改什么</dt>
+                <dd>{project.customizedOrNext}</dd>
+              </div>
+            </dl>
+
+            <div class="project-footer-links">
+              <a class="project-detail-link" href={`/projects/${project.slug}/`}>阅读项目复盘详情 →</a>
+              <a class="project-repo-link" href={project.github} target="_blank" rel="noopener noreferrer">
+                GitHub 仓库 ↗
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
   </section>
-  <section class="closing shell" data-reveal><p class="eyebrow">03 / A LITTLE ABOUT ME</p><h2>做有意思的事，<br />也做一个有意思的人。</h2><a class="text-link" href="/about/">再认识我一点 <span>↗</span></a><span class="closing-note" aria-hidden="true">To be<br />continued.</span></section>
+
+  <!-- 4. 知识讲解 -->
+  <section id="writings" class="home-section shell" aria-labelledby="writings-heading">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow">03 / KNOWLEDGE EXPLAINERS</p>
+        <h2 id="writings-heading">写给别人也能看懂的知识讲解</h2>
+      </div>
+      <a class="text-link" href="/articles/">全部文章与筛选 <span>↗</span></a>
+    </div>
+
+    <div class="article-list">
+      {knowledgePosts.map(post => (
+        <ArticleCard
+          id={post.id}
+          title={post.data.title}
+          description={post.data.description}
+          pubDate={post.data.pubDate}
+          category={post.data.category}
+          readingMinutes={estimateReadingMinutes(post.body)}
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- 5. 自述 -->
+  <section id="about" class="home-section shell" aria-labelledby="about-heading">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow">04 / ABOUT ME</p>
+        <h2 id="about-heading">关于「{SITE_OWNER}」</h2>
+      </div>
+      <a class="text-link" href="/about/">完整自述 <span>↗</span></a>
+    </div>
+
+    <div class="home-about-grid" data-reveal>
+      <p class="about-quote">
+        2028 届在校学生，瞄准 Java 全栈开发方向，正在寻找实习机会。<br />
+        不包装资深人设，只把走过的每一步摊开来看。
+      </p>
+      <div class="about-body">
+        <p>
+          目前有 Java 基础，跟着教程做过项目，但脱离视频独立写代码还不算熟练。现在正从零补齐全栈缺口，每天保持 2 到 3 小时的固定编码与复盘节奏。
+        </p>
+        <p>
+          我的学习顺序很笨也很稳：先自己写，行至难处再查资料；学完一定要自己改出新东西；最后写成别人也能看懂的讲解，能讲清楚才算真正学会。
+        </p>
+        <p>
+          这个网站不是大而全的知识仓库，也不追求体系完整，只发布我亲手写过、调试过、真正消化过的内容。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 联系 -->
+  <section id="contact" class="home-section shell" aria-labelledby="contact-heading">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow">05 / CONTACT</p>
+        <h2 id="contact-heading">联系与公开入口</h2>
+      </div>
+      <span class="section-count">期待一份 Java 全栈实习机会</span>
+    </div>
+
+    <div class="contact-grid" data-reveal>
+      <div class="contact-item">
+        <span class="contact-label">GitHub · {SITE_OWNER}</span>
+        <div class="contact-value">
+          <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
+            {GITHUB_PROFILE_URL} ↗
+          </a>
+        </div>
+        <p class="contact-note">所有公开项目代码与持续提交记录均在此更新。</p>
+      </div>
+
+      <div class="contact-item">
+        <span class="contact-label">求职邮箱</span>
+        <div class="contact-value">
+          {CONTACT_EMAIL ? (
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          ) : (
+            <span>待确认公开邮箱后更新</span>
+          )}
+        </div>
+        <p class="contact-note">为保护个人隐私，仅展示经本人确认可公开的投递邮箱。</p>
+      </div>
+
+      <div class="contact-item">
+        <span class="contact-label">简历版本</span>
+        <div class="contact-value">
+          {RESUME_URL ? (
+            <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">查看在线简历 ↗</a>
+          ) : (
+            <span>随投递渠道提供</span>
+          )}
+        </div>
+        <p class="contact-note">如您通过简历链接访问本站，可直接经由原投递渠道或 GitHub 联系我。</p>
+      </div>
+    </div>
+  </section>
 </Base>
-<style>
-  .hero { height: calc(100svh - 98px); min-height: 860px; max-height: 960px; display: flex; position: relative; isolation: isolate; overflow: hidden; background: var(--night); color: #f1ede3; }
-  .hero-copy { position: relative; z-index: 2; width: min(500px, 39%); margin-left: max(56px, calc((100vw - 1240px) / 2)); align-self: flex-end; margin-bottom: 62px; }
-  .hero .eyebrow { color: #bdc3c5; font-size: 9px; letter-spacing: 2px; }
-  .hero .eyebrow span { padding-inline: 12px; color: #b69c7c; }
-  h1 { font: 400 clamp(50px, 4.6vw, 66px)/1.18 var(--font-serif); letter-spacing: 4px; margin-block: 16px 14px; }
-  .red-dot { color: #ceaa7c; }
-  .hero-intro { color: #bdc5c8; font-size: 12px; line-height: 2; }
-  .hero-actions { display: flex; align-items: center; gap: 32px; margin-top: 22px; }
-  .hero .text-link { color: #d9dddc; font-size: 12px; }
-  .hero-footnote { display: flex; align-items: center; gap: 12px; font-size: 10px; color: #aeb9bd; margin-top: 24px; }
-  .tiny-line { height: 1px; width: 25px; background: #ad9677; }
-  h1.entrance { animation-delay: 60ms; }
-  .hero-intro.entrance { animation-delay: 120ms; }
-  .hero-actions.entrance { animation-delay: 180ms; }
-  .hero-footnote.entrance { animation-delay: 240ms; }
-  .section-divider { display: flex; justify-content: space-between; padding-top: 24px; font-size: 9px; letter-spacing: 1px; color: var(--muted); }
-  @media (max-width: 1000px) and (min-width: 641px) { .hero-copy { margin-left: 32px; } .hero-actions { gap: 18px; } }
-  @media (max-width: 640px) {
-    .hero { height: calc(470px + 66.666667vw + 32px); min-height: 0; max-height: none; display: block; }
-    .hero-copy { margin: 0 20px; padding-top: 42px; width: calc(100% - 40px); }
-    h1 { font-size: 64px; line-height: 1.28; margin-block: 26px 22px; }
-    .hero .eyebrow { font-size: 8px; letter-spacing: 1.8px; }
-    .hero-actions { margin-top: 27px; gap: 27px; }
-    .hero-footnote { margin-top: 34px; font-size: 9px; }
-    .section-divider { font-size: 8px; }
-    .section-divider span:last-child { display: none; }
+
+<script>
+  // NOW 状态温和轮换（悬停或 prefers-reduced-motion 自动暂停，避免分散注意力）
+  const strip = document.querySelector<HTMLElement>('#now-strip');
+  const steps = Array.from(document.querySelectorAll<HTMLElement>('[data-now-step]'));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (strip && steps.length > 1) {
+    let current = 0;
+    let paused = false;
+    let timerId = 0;
+
+    const render = () => {
+      steps.forEach((node, idx) => {
+        node.dataset.current = String(idx === current);
+      });
+    };
+
+    const start = () => {
+      if (timerId || reduced.matches) return;
+      timerId = window.setInterval(() => {
+        if (paused || document.hidden) return;
+        current = (current + 1) % steps.length;
+        render();
+      }, 2400);
+    };
+
+    const stop = () => {
+      if (timerId) {
+        window.clearInterval(timerId);
+        timerId = 0;
+      }
+    };
+
+    strip.addEventListener('pointerenter', () => { paused = true; });
+    strip.addEventListener('pointerleave', () => { paused = false; });
+    strip.addEventListener('focusin', () => { paused = true; });
+    strip.addEventListener('focusout', () => { paused = false; });
+    reduced.addEventListener('change', () => (reduced.matches ? stop() : start()));
+    window.addEventListener('pagehide', stop);
+    start();
   }
-  @media (max-width: 360px) { h1 { font-size: 56px; } .hero-actions { gap: 18px; } }
-</style>
+
+  // 首页滚动经过板块时柔和同步顶部导航高亮状态
+  const sections = [
+    { id: 'works', match: '/projects' },
+    { id: 'writings', match: '/articles' },
+    { id: 'about', match: '/about' },
+  ];
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-match]'));
+  if ('IntersectionObserver' in window && navLinks.length > 0) {
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const target = sections.find(s => s.id === entry.target.id);
+          if (!target) continue;
+          for (const link of navLinks) {
+            link.dataset.active = String(link.dataset.navMatch === target.match);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 },
+    );
+    for (const s of sections) {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    }
+  }
+</script>

@@ -1,9 +1,33 @@
 ---
-interface Props { id: string; title: string; description: string; pubDate: Date; category?: string | undefined; tags?: string[] | undefined; mood?: string | undefined; }
-const { id, title, description, pubDate, category } = Astro.props;
+import { formatIsoDate } from '../lib/format';
+
+interface Props {
+  id: string;
+  title: string;
+  description: string;
+  pubDate: Date;
+  category?: string | undefined;
+  readingMinutes?: number | undefined;
+}
+
+const {
+  id,
+  title,
+  description,
+  pubDate,
+  category = '知识讲解',
+  readingMinutes = 3,
+} = Astro.props;
 ---
-<a class="article-row" data-reveal href={'/articles/' + id + '/'}>
-  <time datetime={pubDate.toISOString()}>{pubDate.toISOString().slice(0,10).replaceAll('-','.')}</time>
-  <div><span class="category">{category || '随笔'}</span><h3>{title}</h3><p>{description}</p></div>
+<a class="article-row" data-reveal data-category={category} href={`/articles/${id}/`}>
+  <time datetime={pubDate.toISOString()}>{formatIsoDate(pubDate)}</time>
+  <div>
+    <div class="article-meta-line">
+      <span class="category">{category}</span>
+      <span class="read-time">约 {readingMinutes} 分钟</span>
+    </div>
+    <h3>{title}</h3>
+    <p>{description}</p>
+  </div>
   <span class="article-arrow" aria-hidden="true">↗</span>
 </a>

@@ -1,11 +1,30 @@
 ---
-import DeskScene from './DeskScene.astro';
-interface Props { title: string; eyebrow: string; description: string; }
-const { title, eyebrow, description } = Astro.props;
+import { SITE_IDENTITY, SITE_OWNER_EN } from '../lib/config.mjs';
+
+interface Props {
+  title: string;
+  eyebrow: string;
+  description: string;
+  badge?: string | undefined;
+}
+const { title, eyebrow, description, badge } = Astro.props;
 ---
 <section class="page-intro">
   <div class="intro-inner shell">
-    <div class="entrance"><p class="eyebrow">{eyebrow}</p><h1>{title}</h1><p class="intro-description">{description}</p><slot /></div>
-    <div class="intro-scene-group"><div class="intro-scene"><DeskScene compact /></div><div class="intro-note"><span>一张书桌，一些日常。</span><span>DESK NOTES</span></div></div>
+    <div class="entrance">
+      <p class="eyebrow">{eyebrow}</p>
+      {badge && <p class="intro-badge">{badge}</p>}
+      <h1>{title}</h1>
+      <p class="intro-description">{description}</p>
+      <slot />
+    </div>
+    <aside class="intro-note-card" aria-label="站点状态记录">
+      <span class="note-kicker">{SITE_OWNER_EN}</span>
+      <p class="note-status">{SITE_IDENTITY}</p>
+      <div class="note-meta">
+        <span>先自己写 · 难处再查</span>
+        <span>讲清才算学会</span>
+      </div>
+    </aside>
   </div>
 </section>

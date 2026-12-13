@@ -1,8 +1,8 @@
 ---
-title: HashMap vs ConcurrentHashMap：源码级核心差异对比
-description: 从哈希计算、初始化、put 流程、扩容、计数、get、树化到 null 处理，逐模块对比 HashMap 与 ConcurrentHashMap 的源码级差异。
+title: 并发场景下为什么不能直接用 HashMap：与 ConcurrentHashMap 的源码级差异
+description: 同样是哈希表，为什么 ConcurrentHashMap 能做到线程安全又不锁整张表？从 put、协助扩容、分片计数到禁止 null 逐模块对比源码。
 pubDate: 2026-09-08
-category: 技术博客
+category: Java 并发
 tags: [Java, HashMap, ConcurrentHashMap, 并发]
 mood: "沉淀中"
 ---

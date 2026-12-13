@@ -3,10 +3,84 @@ import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import { getSortedArticles } from '../../lib/articles';
+import { estimateReadingMinutes } from '../../lib/format';
+import { SITE_OWNER } from '../../lib/config.mjs';
+
 const articles = await getSortedArticles();
-const groups = [{ title: '技术与思考', label: 'ENGINEERING & IDEAS', posts: articles.filter(a => a.data.category !== '随笔') }, { title: '日常随笔', label: 'FRAGMENTS OF LIFE', posts: articles.filter(a => a.data.category === '随笔') }];
+const categories = ['全部', ...Array.from(new Set(articles.map(a => a.data.category)))];
 ---
-<Base title="文字 — 老刘" description="技术记录、个人思考与日常随笔。">
-  <PageIntro eyebrow="02 / WRITING & NOTES" title="一些文字，一些思考。" description="把做过的事记下来，也把暂时想不明白的事留在这里。" />
-  <div class="page-content shell">{groups.map(group => <section class="archive-group"><div class="archive-group-heading"><div><p class="eyebrow">{group.label}</p><h2 style="margin-top:12px">{group.title}</h2></div><span class="section-count">{group.posts.length} 篇</span></div>{group.posts.length ? group.posts.map(post => <ArticleCard id={post.id} {...post.data} />) : <p class="project-description">还没有文章。</p>}</section>)}</div>
+<Base
+  title={`知识讲解 — ${SITE_OWNER}`}
+  description="只发布真正消化过、能讲清楚的 Java 源码拆解与成长记录。"
+>
+  <PageIntro
+    eyebrow="02 / KNOWLEDGE EXPLAINERS"
+    title="把学懂的，讲清楚。"
+    description="不照搬大而全的知识仓库目录。这里按日期倒序收录自己顺着源码拆解过的 Java 主题讲解，以及少量个人成长随笔。"
+  />
+
+  <div class="page-content shell">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">FILTER BY TOPIC</p>
+        <h2>全部记录</h2>
+      </div>
+      <span class="section-count" id="article-count">{articles.length} 篇</span>
+    </div>
+
+    <div class="filter-bar" role="group" aria-label="按主题筛选文章">
+      {categories.map((cat, idx) => (
+        <button
+          class="filter-btn"
+          type="button"
+          data-filter={cat}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <div class="article-list" id="article-list">
+      {articles.map(post => (
+        <ArticleCard
+          id={post.id}
+          title={post.data.title}
+          description={post.data.description}
+          pubDate={post.data.pubDate}
+          category={post.data.category}
+          readingMinutes={estimateReadingMinutes(post.body)}
+        />
+      ))}
+    </div>
+  </div>
 </Base>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('#article-list .article-row'));
+  const countEl = document.querySelector<HTMLElement>('#article-count');
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.filter || '全部';
+      for (const b of buttons) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      }
+      let visibleCount = 0;
+      for (const row of rows) {
+        const match = selected === '全部' || row.dataset.category === selected;
+        row.dataset.hidden = String(!match);
+        if (match) {
+          visibleCount += 1;
+          row.classList.remove('is-switching');
+          void row.offsetWidth;
+          row.classList.add('is-switching');
+        }
+      }
+      if (countEl) {
+        countEl.textContent = `${visibleCount} 篇`;
+      }
+    });
+  }
+</script>

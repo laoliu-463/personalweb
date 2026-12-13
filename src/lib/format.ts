@@ -1,14 +1,28 @@
-// 统一日期格式：zh-CN 长格式（如：2026 年 8 月 28 日）。
-// 接受 Date 或 ISO 字符串；无效输入返回空串。
-
-const DATE_OPTS: Intl.DateTimeFormatOptions = {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-};
-
 export function formatDate(input: Date | string): string {
-  const date = typeof input === 'string' ? new Date(input) : input;
-  if (Number.isNaN(date.valueOf())) return '';
-  return date.toLocaleDateString('zh-CN', DATE_OPTS);
+  const date = input instanceof Date ? input : new Date(input);
+  if (Number.isNaN(date.getTime())) return '';
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  return `${year}年${month}月${day}日`;
+}
+
+export function formatIsoDate(date: Date): string {
+  return date.toISOString().slice(0, 10).replaceAll('-', '.');
+}
+
+export function estimateReadingMinutes(body: string | undefined): number {
+  if (!body) return 1;
+  const stripped = body
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/[#>*_\-[\]()]/g, ' ')
+    .trim();
+  const cjkCount = (stripped.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const latinWords = stripped
+    .replace(/[\u4e00-\u9fff]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const minutes = Math.ceil((cjkCount + latinWords) / 320);
+  return Math.max(1, minutes);
 }

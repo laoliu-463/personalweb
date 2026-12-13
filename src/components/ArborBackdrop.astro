@@ -1,0 +1,139 @@
+---
+interface Props {
+  mode?: 'hero' | 'ambient';
+}
+const { mode = 'ambient' } = Astro.props;
+---
+<div
+  id="valley"
+  class:list={['arbor-valley', mode === 'ambient' && 'arbor-valley--ambient']}
+  data-arbor-mode={mode}
+  aria-hidden="true"
+>
+  <div class="js-canvas-container"></div>
+</div>
+<canvas
+  id="petals"
+  class:list={['arbor-petals', mode === 'ambient' && 'arbor-petals--ambient']}
+  aria-hidden="true"
+></canvas>
+<div class:list={['arbor-scrim', mode === 'hero' && 'arbor-scrim--hero']} id="arbor-scrim" aria-hidden="true"></div>
+
+<script>
+  import { ArborEngine } from '../lib/arbor-engine';
+  import { PetalsCanvasController } from '../lib/petals-canvas';
+
+  const root = document.querySelector<HTMLElement>('#valley');
+  const canvasHost = document.querySelector<HTMLElement>('#valley .js-canvas-container');
+  const petalsCanvas = document.querySelector<HTMLCanvasElement>('#petals');
+  const scrim = document.querySelector<HTMLElement>('#arbor-scrim');
+  const mode = (root?.dataset.arborMode === 'hero' ? 'hero' : 'ambient') as 'hero' | 'ambient';
+
+  let engine: ArborEngine | null = null;
+  let petals: PetalsCanvasController | null = null;
+  let inHeroViewport = true;
+  let heroObserver: IntersectionObserver | null = null;
+
+  const syncScrollAndDim = () => {
+    const vh = Math.max(1, window.innerHeight);
+    const ratio = window.scrollY / vh;
+    engine?.setNativeScrollRatio(ratio);
+    if (mode === 'hero' && scrim) {
+      // 首屏向下滚动进入正文时，柔和加深暗夜幕布保障文字阅读对比度
+      const depth = Math.max(0, Math.min(1, (ratio - 0.15) / 0.72));
+      scrim.style.setProperty('--scroll-scrim', depth.toFixed(3));
+    }
+  };
+
+  const syncPausedState = () => {
+    const hidden = document.hidden;
+    const shouldPause = hidden || (mode === 'hero' && !inHeroViewport);
+    engine?.setPaused(shouldPause);
+    petals?.setPaused(shouldPause);
+  };
+
+  const mount = () => {
+    if (engine || petals) return;
+    if (canvasHost) {
+      engine = new ArborEngine({
+        container: canvasHost,
+        mode,
+        enableVirtualScroll: false,
+        onReady: () => {
+          if (root) root.dataset.running = 'true';
+        },
+        onIntroShown: () => {
+          petals?.setVisible(true);
+        },
+        onHoverChange: hovering => {
+          petals?.setGust(hovering);
+        },
+      });
+    }
+    if (petalsCanvas) {
+      petals = new PetalsCanvasController({ canvas: petalsCanvas, mode });
+      if (mode === 'hero') petals.setVisible(true);
+    }
+
+    const goBtn = document.querySelector<HTMLElement>('#go');
+    if (mode === 'hero' && goBtn && !goBtn.dataset.arborBound) {
+      goBtn.dataset.arborBound = 'true';
+      goBtn.addEventListener('pointerenter', () => engine?.startHoverTransition());
+      goBtn.addEventListener('pointerleave', () => engine?.stopHoverTransition());
+      goBtn.addEventListener('focus', () => engine?.startHoverTransition());
+      goBtn.addEventListener('blur', () => engine?.stopHoverTransition());
+    }
+
+    const heroEl = document.querySelector<HTMLElement>('#hero-stage');
+    if (mode === 'hero' && heroEl && 'IntersectionObserver' in window) {
+      heroObserver = new IntersectionObserver(
+        entries => {
+          for (const entry of entries) {
+            inHeroViewport = entry.isIntersecting;
+          }
+          syncPausedState();
+        },
+        { threshold: 0.02 },
+      );
+      heroObserver.observe(heroEl);
+    }
+
+    syncScrollAndDim();
+    syncPausedState();
+  };
+
+  const unmount = () => {
+    heroObserver?.disconnect();
+    heroObserver = null;
+    engine?.destroy();
+    engine = null;
+    petals?.destroy();
+    petals = null;
+  };
+
+  mount();
+
+  window.addEventListener('scroll', syncScrollAndDim, { passive: true });
+  document.addEventListener('visibilitychange', syncPausedState);
+  window.addEventListener('pagehide', unmount);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) mount();
+  });
+
+  (window as unknown as Record<string, unknown>).__arbor = {
+    getState: () => ({
+      ...(engine?.getState() ?? {
+        ready: true,
+        introShown: true,
+        hovering: false,
+        hoverProgress: 0,
+        scrollProgress: 0,
+        running: false,
+        webgl: false,
+      }),
+      inHeroViewport,
+    }),
+    startHover: () => engine?.startHoverTransition(),
+    stopHover: () => engine?.stopHoverTransition(),
+  };
+</script>

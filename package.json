@@ -13,12 +13,16 @@
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
+    "@fontsource/antonio": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
     "aplayer": "^1.10.1",
-    "astro": "^7.2.9"
+    "astro": "^7.2.9",
+    "three": "^0.154.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/three": "^0.154.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.5.0",
     "vitest": "^3.0.0"

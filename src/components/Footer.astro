@@ -1,4 +1,18 @@
 ---
+import { GITHUB_PROFILE_URL, SITE_OWNER, SITE_TAGLINE } from '../lib/config.mjs';
+
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer"><div class="footer-inner shell"><span>© {year} 老刘</span><span class="footer-message">代码与文字，都是生活的记录。</span><div class="footer-links"><a href="https://github.com/laoliu-463" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="/rss.xml">RSS ↗</a></div></div></footer>
+<footer class="site-footer">
+  <div class="footer-inner shell">
+    <div class="footer-brand">
+      <span class="footer-owner">© {year} {SITE_OWNER}</span>
+      <span class="footer-tagline">{SITE_TAGLINE}</span>
+    </div>
+    <div class="footer-links">
+      <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="/rss.xml">RSS ↗</a>
+      <a href="#top" class="back-to-top" id="back-to-top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>

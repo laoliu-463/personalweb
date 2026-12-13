@@ -1,42 +1,58 @@
 ---
+import '@fontsource/antonio/400.css';
+import '@fontsource/manrope/400.css';
+import '@fontsource/manrope/500.css';
 import '../styles/site.css';
+import ArborBackdrop from '../components/ArborBackdrop.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import MusicPlayer from '../components/MusicPlayer.astro';
-interface Props { title: string; description?: string; }
-const { title, description = '老刘的个人空间。代码、文字与日常。' } = Astro.props;
+import { SITE_OWNER, SITE_TAGLINE } from '../lib/config.mjs';
+
+interface Props {
+  title: string;
+  description?: string;
+  backdropMode?: 'hero' | 'ambient';
+}
+const {
+  title,
+  description = `${SITE_OWNER} · 2028 届 Java 全栈开发方向求职与知识讲解网站。${SITE_TAGLINE}`,
+  backdropMode = 'ambient',
+} = Astro.props;
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" id="top">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1b2835" />
+    <meta name="theme-color" content="#0a090d" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/avatar.svg" />
-    <link rel="alternate" type="application/rss+xml" title="老刘的文字" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_OWNER}的知识讲解`} href="/rss.xml" />
     <title>{title}</title>
   </head>
   <body>
+    <ArborBackdrop mode={backdropMode} />
     <a class="skip-link" href="#main-content">跳到主要内容</a>
     <Navbar />
     <main id="main-content" tabindex="-1"><slot /></main>
     <Footer />
-    <MusicPlayer />
   </body>
 </html>
 <script>
   const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!reduced.matches && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting && entry.target instanceof HTMLElement) {
-          entry.target.dataset.revealState = 'visible';
-          observer.unobserve(entry.target);
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+            entry.target.dataset.revealState = 'visible';
+            observer.unobserve(entry.target);
+          }
         }
-      }
-    }, { rootMargin: '0px 0px -32px 0px', threshold: 0.05 });
+      },
+      { rootMargin: '0px 0px -36px 0px', threshold: 0.04 },
+    );
     for (const target of targets) {
       if (target.getBoundingClientRect().top > innerHeight - 32) {
         target.dataset.revealState = 'pending';
@@ -46,10 +62,16 @@ const { title, description = '老刘的个人空间。代码、文字与日常�
     document.addEventListener('focusin', event => {
       if (!(event.target instanceof Element)) return;
       const target = event.target.closest<HTMLElement>('[data-reveal]');
-      if (target) { target.dataset.revealState = 'visible'; observer.unobserve(target); }
+      if (target) {
+        target.dataset.revealState = 'visible';
+        observer.unobserve(target);
+      }
     });
     reduced.addEventListener('change', () => {
-      if (reduced.matches) { observer.disconnect(); for (const target of targets) target.dataset.revealState = 'visible'; }
+      if (reduced.matches) {
+        observer.disconnect();
+        for (const target of targets) target.dataset.revealState = 'visible';
+      }
     });
   }
 </script>

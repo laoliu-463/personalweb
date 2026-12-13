@@ -1,15 +1,69 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-import { getProjects, mapRepoToCard } from '../../lib/projects';
-const repos = await getProjects();
-const projects = repos.map((repo, i) => mapRepoToCard(repo, i + 1));
+import { REAL_PROJECTS } from '../../data/real-projects';
+import { SITE_OWNER } from '../../lib/config.mjs';
 ---
-<Base title="作品 — 老刘" description="代码实验、工具与持续探索中的项目。">
-  <PageIntro eyebrow="01 / PROJECTS & EXPERIMENTS" title="把想法，做出来。" description="写过的代码，做过的工具，以及还在继续的探索。" />
+<Base title={`作品 — ${SITE_OWNER}`} description={`${SITE_OWNER} 的真实项目记录与复盘，诚实区分教程学习项目与个人持续迭代项目。`}>
+  <PageIntro
+    eyebrow="01 / REAL PROJECTS"
+    title="真实作品与过程记录"
+    description="不堆砌虚构概念项目，也不把教程项目包装成独立原创。每一项都写清背景、学到了什么、以及接下来准备怎么改。"
+  />
+
   <section class="page-content shell">
-    <div class="section-heading"><div><p class="eyebrow">PROJECT ARCHIVE</p><h2>作品与实验</h2></div><span class="section-count">{projects.length} 个项目</span></div>
-    <div class="project-grid">{projects.map(project => <ProjectCard {...project} />)}</div>
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">PROJECT INDEX</p>
+        <h2>公开仓库清单</h2>
+      </div>
+      <span class="section-count">{REAL_PROJECTS.length} 个真实项目</span>
+    </div>
+
+    <div class="project-index">
+      {REAL_PROJECTS.map(project => (
+        <article class="project-item" data-reveal>
+          <div class="project-col-meta">
+            <span class="project-no">{project.index}</span>
+            <span class="project-year">{project.year}</span>
+          </div>
+          <div>
+            <div class="project-head">
+              <h3>
+                <a class="project-title-link" href={`/projects/${project.slug}/`}>
+                  <span>{project.name}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </h3>
+              <div class="project-badges">
+                {project.isTutorial && <span class="badge-tutorial">教程学习项目</span>}
+                <span class="badge-type">{project.type}</span>
+                <span class="badge-type">{project.status}</span>
+              </div>
+            </div>
+
+            <p class="project-summary">{project.summary} {project.summaryTwo}</p>
+
+            <dl class="project-notes">
+              <div class="project-note-block">
+                <dt>学到了什么</dt>
+                <dd>{project.learned}</dd>
+              </div>
+              <div class="project-note-block">
+                <dt>自己改过 / 下一步准备改什么</dt>
+                <dd>{project.customizedOrNext}</dd>
+              </div>
+            </dl>
+
+            <div class="project-footer-links">
+              <a class="project-detail-link" href={`/projects/${project.slug}/`}>进入作品详情页 →</a>
+              <a class="project-repo-link" href={project.github} target="_blank" rel="noopener noreferrer">
+                GitHub 仓库 ↗
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
   </section>
 </Base>

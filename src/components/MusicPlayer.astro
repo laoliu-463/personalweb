@@ -1,23 +1,37 @@
-<div class="music-control">
-  <audio id="bgm-audio" src="/bgm.mp3" loop preload="none"></audio>
-  <button id="music-toggle" type="button" aria-pressed="false"><span class="music-icon" aria-hidden="true">♫</span><span id="music-label">听一会儿</span><span class="music-status" aria-hidden="true"></span></button>
-  <span id="music-error" class="music-error" role="status"></span>
+<div class="corner corner-subpage">
+  <span>夜园环境音</span>
+  <i></i>
+  <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="环境音开关">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z" />
+      <path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+      <path class="x" d="m16 10 4 4m0-4-4 4" />
+    </svg>
+  </button>
 </div>
 <script>
-  const audio = document.querySelector<HTMLAudioElement>('#bgm-audio');
-  const button = document.querySelector<HTMLButtonElement>('#music-toggle');
-  const label = document.querySelector('#music-label');
-  const error = document.querySelector('#music-error');
-  if (audio && button && label && error) {
-    audio.volume = 0.25;
+  import { ArborAudioStore } from '../lib/arbor-audio';
+
+  const button = document.querySelector<HTMLButtonElement>('#sound');
+  if (button && !button.dataset.bound) {
+    button.dataset.bound = 'true';
+    let audioStore: ArborAudioStore | null = new ArborAudioStore('/bgm.mp3');
+
     button.addEventListener('click', async () => {
-      error.textContent = '';
-      if (audio.paused) {
-        try { await audio.play(); } catch { error.textContent = '音乐暂时无法播放，请稍后再试。'; }
-      } else audio.pause();
+      if (!audioStore) audioStore = new ArborAudioStore('/bgm.mp3');
+      const playing = await audioStore.toggleMute();
+      button.setAttribute('aria-pressed', String(playing));
     });
-    const sync = () => { button.setAttribute('aria-pressed', String(!audio.paused)); label.textContent = audio.paused ? '听一会儿' : '暂停音乐'; };
-    audio.addEventListener('play', sync);
-    audio.addEventListener('pause', sync);
+
+    window.addEventListener('pagehide', () => {
+      audioStore?.destroy();
+      audioStore = null;
+      button.setAttribute('aria-pressed', 'false');
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && !audioStore) {
+        audioStore = new ArborAudioStore('/bgm.mp3');
+      }
+    });
   }
 </script>

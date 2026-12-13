@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { getAdjacentProjects, REAL_PROJECTS, type RealProject } from '../../data/real-projects';
+import { SITE_OWNER } from '../../lib/config.mjs';
+
+export function getStaticPaths() {
+  return REAL_PROJECTS.map(project => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: RealProject;
+}
+
+const { project } = Astro.props;
+const { prev, next } = getAdjacentProjects(project.slug);
+---
+<Base
+  title={`${project.name} — 作品详情 — ${SITE_OWNER}`}
+  description={project.summary}
+>
+  <PageIntro
+    eyebrow={`PROJECT ${project.index} / ${project.year} / ${project.status}`}
+    badge={project.isTutorial ? '教程学习项目 · 诚实标注学习过程与个人改动计划' : undefined}
+    title={project.name}
+    description={project.summary}
+  >
+    <a class="text-link" href="/projects/" style="margin-top:20px">← 返回作品列表</a>
+  </PageIntro>
+
+  <div class="page-content shell">
+    <div class="project-detail-meta">
+      <span>年份：<strong>{project.year}</strong></span>
+      <span>状态：<strong>{project.status}</strong></span>
+      <span>类型：<strong>{project.type}</strong></span>
+      {project.language && <span>主要技术：<strong>{project.language}</strong></span>}
+    </div>
+
+    <div class="project-detail-sections">
+      <section class="detail-section" data-reveal>
+        <h2>01 / 背景与目标</h2>
+        <p>{project.background}</p>
+      </section>
+
+      <section class="detail-section" data-reveal>
+        <h2>02 / 功能概览</h2>
+        <ul>
+          {project.features.map(item => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section class="detail-section" data-reveal>
+        <h2>03 / 我负责的部分</h2>
+        <p>{project.myRole}</p>
+      </section>
+
+      <section class="detail-section" data-reveal>
+        <h2>04 / 行至难处</h2>
+        <p>{project.stuckAt}</p>
+      </section>
+
+      <section class="detail-section" data-reveal>
+        <h2>05 / 解决过程</h2>
+        <p>{project.resolution}</p>
+      </section>
+
+      <section class="detail-section" data-reveal>
+        <h2>06 / 学到了什么</h2>
+        <p>{project.learned}</p>
+      </section>
+
+      <section class="detail-section" data-reveal>
+        <h2>07 / 自己改过或准备改的地方</h2>
+        <p>{project.customizedOrNext}</p>
+      </section>
+    </div>
+
+    <div class="detail-actions">
+      <a class="btn-primary" href={project.github} target="_blank" rel="noopener noreferrer">
+        查看 GitHub 仓库 <span aria-hidden="true">↗</span>
+      </a>
+      {project.demo && (
+        <a class="btn-secondary" href={project.demo} target="_blank" rel="noopener noreferrer">
+          在线访问 <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+
+    {(prev || next) && (
+      <nav class="adjacent-nav" aria-label="相邻作品">
+        {prev ? (
+          <a class="adjacent-link" href={`/projects/${prev.slug}/`}>
+            <span class="adjacent-label">← 上一个作品</span>
+            <span class="adjacent-title">{prev.index} · {prev.name}</span>
+          </a>
+        ) : <span />}
+        {next ? (
+          <a class="adjacent-link adjacent-link--next" href={`/projects/${next.slug}/`}>
+            <span class="adjacent-label">下一个作品 →</span>
+            <span class="adjacent-title">{next.index} · {next.name}</span>
+          </a>
+        ) : <span />}
+      </nav>
+    )}
+  </div>
+</Base>

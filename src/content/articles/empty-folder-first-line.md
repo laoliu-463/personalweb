@@ -1,8 +1,8 @@
 ---
-title: ArrayList源码解析
-description: 从动态数组的底层结构、构造函数懒加载、1.5 倍扩容到 fail-fast 迭代器，每个知识点对应源码片段逐段拆解。
+title: ArrayList 扩容时为什么按 1.5 倍增长：旧数组与 fail-fast 的源码拆解
+description: 无参构造为什么一开始不分配 10 个位置，扩容时旧数组去了哪里，边遍历边删除为什么会抛并发修改异常？结合源码逐段拆解。
 pubDate: 2026-09-08
-category: 技术博客
+category: Java 集合
 tags: [Java, ArrayList, 集合]
 mood: "沉淀中"
 ---

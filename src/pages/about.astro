@@ -1,23 +1,57 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
-const skills = [
-  { category: '核心语言', items: ['TypeScript', 'Rust', 'Go', 'Python', 'SQL'] },
-  { category: '框架与全栈', items: ['Astro', 'React', 'Next.js', 'Node.js', 'Tailwind CSS'] },
-  { category: '工程与基础设施', items: ['Docker', 'Vercel', 'Git / GitHub Actions', 'Vite', 'PostgreSQL'] },
-  { category: '实验偏好', items: ['Canvas 粒子', 'Web Audio API', '潮湿雨夜氛围', '水墨交互'] },
-];
+import { GITHUB_PROFILE_URL, SITE_IDENTITY, SITE_OWNER } from '../lib/config.mjs';
 ---
-<Base title="自述 — 老刘" description="关于老刘：写代码，记想法，也记录日常。">
-  <PageIntro eyebrow="03 / A LITTLE ABOUT ME" title="你好，我是老刘。" description="一张书桌，写代码，也写生活。" />
-  <div class="page-content shell about-layout">
+<Base
+  title={`自述 — ${SITE_OWNER}`}
+  description={`${SITE_OWNER}，${SITE_IDENTITY}。真实的学习阶段、学习节奏与公开成长记录。`}
+>
+  <PageIntro
+    eyebrow="03 / ABOUT ME"
+    title={`你好，我是「${SITE_OWNER}」。`}
+    description="不写空泛的自我评价，只把现在的真实阶段、每天怎么学、为什么写这个网站说清楚。"
+  />
+
+  <div class="page-content shell about-page-layout">
     <section class="about-prose" aria-label="个人自述" data-reveal>
-      <p class="eyebrow">ABOUT ME</p><p class="about-lead" style="margin-top:24px">大三学生，在潮湿的光线里写代码与文章。</p>
-      <p>秋招的邮箱安静得像废弃的站台，投出去的简历大多沉在雨里，没有回音。无人问津的日子里，文字与代码成了唯一亮着的两盏灯。</p>
-      <p>相信简洁（KISS）胜于复杂，相信第一性原理，也相信在冰冷的逻辑之外，技术可以有水墨般的呼吸感与温度。</p>
-      <p class="about-signature">Lao Liu</p>
-      <a class="text-link" href="https://github.com/laoliu-463" target="_blank" rel="noopener noreferrer">在 GitHub 看看我 <span>↗</span></a>
+      <p class="eyebrow">REAL STAGE</p>
+      <p class="about-lead" style="margin-top:20px">
+        2028 届在校学生，Java 全栈开发方向，正在寻找实习机会。
+      </p>
+      <p>
+        目前有 Java 基础，之前跟着教程做过项目，但脱离教程独立写代码还不够熟练。这段时间最重要的事情，是从零补齐全栈缺口，真正练出不看教程也能把一个小项目独立写完、调通的能力。
+      </p>
+      <p>
+        这个网站不是资深工程师的作品集，也不是包罗万象的知识仓库。我希望它是一份公开、诚实的成长记录：做了什么项目就如实标注是教程复现还是独立开发，看懂了哪段源码就写成别人也能看懂的讲解。
+      </p>
+      <p>
+        只发布真正消化过的内容，不抄整段教程，也不提前给自己贴没有项目证据的技能标签。
+      </p>
+      <p class="about-signature">{SITE_OWNER}</p>
+      <a class="text-link" href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
+        在 GitHub 看我的公开提交记录 <span>↗</span>
+      </a>
     </section>
-    <aside aria-label="技术与偏好">{skills.map(group => <section class="skill-group"><h3>{group.category}</h3><p>{group.items.join(' / ')}</p></section>)}</aside>
+
+    <aside class="rhythm-card" aria-label="学习节奏与方法" data-reveal>
+      <h2>LEARNING RHYTHM / 学习节奏</h2>
+      <div class="rhythm-item">
+        <strong>每天 2 到 3 小时固定投入</strong>
+        <p>保持连续编码与复盘，不靠突击，让每天都有可验证的产出。</p>
+      </div>
+      <div class="rhythm-item">
+        <strong>先自己写，行至难处再查资料</strong>
+        <p>先把自己的思路落到代码里，卡住之后再带着具体问题去查源码和文档。</p>
+      </div>
+      <div class="rhythm-item">
+        <strong>学完自己改出新东西</strong>
+        <p>跑通教程只是起点，自己拆开改需求、破边界才算真正内化。</p>
+      </div>
+      <div class="rhythm-item">
+        <strong>能讲清楚才算学会</strong>
+        <p>把困惑、源码逻辑和踩坑整理成文章，经得起公开阅读与追问。</p>
+      </div>
+    </aside>
   </div>
 </Base>

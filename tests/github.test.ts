@@ -29,7 +29,7 @@ describe('transformRepos', () => {
       description: '',
       language: '',
       homepage: '',
-      url: 'https://github.com/laoliu-463/low-stars-fresh',
+      url: 'https://github.com/lonely-tenderness/low-stars-fresh',
       stars: 0,
       updatedAt: '2026-08-20T00:00:00Z',
     });
@@ -44,9 +44,9 @@ describe('fetchRepos', () => {
       requestedUrl = String(url);
       return { ok: true, json: async () => items };
     };
-    const repos = await fetchRepos('laoliu-463', fakeFetch as unknown as typeof fetch);
+    const repos = await fetchRepos('lonely-tenderness', fakeFetch as unknown as typeof fetch);
     expect(requestedUrl).toBe(
-      'https://api.github.com/users/laoliu-463/repos?per_page=100&sort=updated',
+      'https://api.github.com/users/lonely-tenderness/repos?per_page=100&sort=updated',
     );
     expect(repos).not.toBeNull();
     expect(repos?.map((r) => r.name)).toHaveLength(4);
@@ -56,12 +56,12 @@ describe('fetchRepos', () => {
     const failingFetch = async () => {
       throw new Error('network down');
     };
-    expect(await fetchRepos('laoliu-463', failingFetch as unknown as typeof fetch)).toBeNull();
+    expect(await fetchRepos('lonely-tenderness', failingFetch as unknown as typeof fetch)).toBeNull();
   });
 
   it('非 2xx 响应返回 null', async () => {
     const notOkFetch = async () => ({ ok: false, status: 403 });
-    expect(await fetchRepos('laoliu-463', notOkFetch as unknown as typeof fetch)).toBeNull();
+    expect(await fetchRepos('lonely-tenderness', notOkFetch as unknown as typeof fetch)).toBeNull();
   });
 
   it('响应不是数组（如限流错误对象）返回 null', async () => {
@@ -69,6 +69,6 @@ describe('fetchRepos', () => {
       ok: true,
       json: async () => ({ message: 'API rate limit exceeded' }),
     });
-    expect(await fetchRepos('laoliu-463', weirdFetch as unknown as typeof fetch)).toBeNull();
+    expect(await fetchRepos('lonely-tenderness', weirdFetch as unknown as typeof fetch)).toBeNull();
   });
 });
