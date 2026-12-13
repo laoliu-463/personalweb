@@ -67,17 +67,17 @@
     "releases_url": "https://api.github.com/repos/lonely-tenderness/personalweb/releases{/id}",
     "deployments_url": "https://api.github.com/repos/lonely-tenderness/personalweb/deployments",
     "created_at": "2026-08-24T08:10:38Z",
-    "updated_at": "2026-12-13T06:45:05Z",
-    "pushed_at": "2026-12-13T06:47:42Z",
+    "updated_at": "2026-12-13T08:22:18Z",
+    "pushed_at": "2026-12-13T08:04:36Z",
     "git_url": "git://github.com/lonely-tenderness/personalweb.git",
     "ssh_url": "git@github.com:lonely-tenderness/personalweb.git",
     "clone_url": "https://github.com/lonely-tenderness/personalweb.git",
     "svn_url": "https://github.com/lonely-tenderness/personalweb",
     "homepage": "https://personalweb-laoliu3.vercel.app",
-    "size": 9550,
+    "size": 13409,
     "stargazers_count": 1,
     "watchers_count": 1,
-    "language": "Astro",
+    "language": "TypeScript",
     "has_issues": true,
     "has_projects": true,
     "has_downloads": false,
@@ -100,14 +100,7 @@
     "forks": 0,
     "open_issues": 1,
     "watchers": 1,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1489579234,
@@ -216,14 +209,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 0,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1458439728,
@@ -326,14 +312,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 0,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1455223779,
@@ -442,14 +421,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 0,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1425169917,
@@ -552,14 +524,7 @@
     "forks": 0,
     "open_issues": 3,
     "watchers": 0,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1412613759,
@@ -662,14 +627,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 1,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1350470772,
@@ -772,14 +730,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 0,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1401731823,
@@ -882,14 +833,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 0,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1336063179,
@@ -998,14 +942,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 0,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1215640690,
@@ -1108,14 +1045,7 @@
     "forks": 0,
     "open_issues": 10,
     "watchers": 1,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1214821830,
@@ -1218,14 +1148,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 1,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1276760864,
@@ -1334,14 +1257,7 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 1,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   },
   {
     "id": 1067581239,
@@ -1444,13 +1360,6 @@
     "forks": 0,
     "open_issues": 0,
     "watchers": 2,
-    "default_branch": "main",
-    "permissions": {
-      "admin": true,
-      "maintain": true,
-      "push": true,
-      "triage": true,
-      "pull": true
-    }
+    "default_branch": "main"
   }
 ]
