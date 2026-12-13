@@ -286,21 +286,36 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
+export function encodeRepoPath(repoPath: string): string {
+  const segments = repoPath.split('/');
+  if (segments.length === 0) {
+    throw new Error('仓库路径不能为空');
+  }
+  for (const seg of segments) {
+    if (!seg || seg === '.' || seg === '..') {
+      throw new Error(`非法仓库路径段：${repoPath}`);
+    }
+  }
+  return segments.map(seg => encodeURIComponent(seg)).join('/');
+}
+
 function sanitizeHref(url: string): string {
   const trimmed = url.trim();
-  if (/^(https?:|mailto:|\/|#)/i.test(trimmed)) {
+  if (trimmed.includes('\u0000')) return '#';
+  if (/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(trimmed)) {
     return escapeHtml(trimmed);
   }
   return '#';
 }
 
 function formatInline(raw: string): string {
-  let out = escapeHtml(raw);
-  // 行内代码先占位保护
+  // 先清除可能伪造占位符的零字节，再转义 HTML
+  let out = escapeHtml(raw.replace(/\u0000/g, ''));
+  // 行内代码使用不可伪造的零字节边界占位保护
   const codeSlots: string[] = [];
   out = out.replace(/`([^`]+)`/g, (_, code: string) => {
     const idx = codeSlots.push(`<code>${code}</code>`) - 1;
-    return `@@CODE${idx}@@`;
+    return `\u0000CODE_${idx}\u0000`;
   });
   // 图片 ![alt](src)
   out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt: string, src: string) => {
@@ -313,8 +328,8 @@ function formatInline(raw: string): string {
   // 加粗与斜体
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-  // 还原行内代码
-  out = out.replace(/@@CODE(\d+)@@/g, (_, i: string) => codeSlots[Number(i)] ?? '');
+  // 还原行内代码（仅在安全正文节点，绝不进入已校验的 href/src 属性）
+  out = out.replace(/\u0000CODE_(\d+)\u0000/g, (_, i: string) => codeSlots[Number(i)] ?? '');
   return out;
 }
 
@@ -487,7 +502,7 @@ export class GitHubStudioClient {
 
   async readTextFile(repoPath: string): Promise<{ content: string; sha: string }> {
     const data = await this.request<{ content?: string; sha: string }>(
-      `/repos/${this.cfg.owner}/${this.cfg.repo}/contents/${encodeURI(repoPath)}?ref=${encodeURIComponent(this.cfg.branch)}`,
+      `/repos/${encodeURIComponent(this.cfg.owner)}/${encodeURIComponent(this.cfg.repo)}/contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(this.cfg.branch)}`,
     );
     return {
       content: base64ToUtf8(data.content ?? ''),
@@ -497,7 +512,7 @@ export class GitHubStudioClient {
 
   async listArticles(): Promise<ArticleDraft[]> {
     const entries = await this.request<Array<{ name: string; path: string; type: string; sha: string }>>(
-      `/repos/${this.cfg.owner}/${this.cfg.repo}/contents/src/content/articles?ref=${encodeURIComponent(this.cfg.branch)}`,
+      `/repos/${encodeURIComponent(this.cfg.owner)}/${encodeURIComponent(this.cfg.repo)}/contents/src/content/articles?ref=${encodeURIComponent(this.cfg.branch)}`,
     );
     const mdEntries = entries.filter(item => item.type === 'file' && /\.mdx?$/i.test(item.name));
     const loaded = await Promise.all(
@@ -527,7 +542,7 @@ export class GitHubStudioClient {
     const res = await this.request<{
       content?: { sha?: string; path?: string };
       commit?: { html_url?: string };
-    }>(`/repos/${this.cfg.owner}/${this.cfg.repo}/contents/${encodeURI(repoPath)}`, {
+    }>(`/repos/${encodeURIComponent(this.cfg.owner)}/${encodeURIComponent(this.cfg.repo)}/contents/${encodeRepoPath(repoPath)}`, {
       method: 'PUT',
       body: JSON.stringify(body),
     });
@@ -540,7 +555,7 @@ export class GitHubStudioClient {
   }
 
   async deleteFile(repoPath: string, sha: string, message: string): Promise<void> {
-    await this.request(`/repos/${this.cfg.owner}/${this.cfg.repo}/contents/${encodeURI(repoPath)}`, {
+    await this.request(`/repos/${encodeURIComponent(this.cfg.owner)}/${encodeURIComponent(this.cfg.repo)}/contents/${encodeRepoPath(repoPath)}`, {
       method: 'DELETE',
       body: JSON.stringify({
         message,
@@ -568,7 +583,7 @@ export class GitHubStudioClient {
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     const res = await this.request<{ commit?: { html_url?: string } }>(
-      `/repos/${this.cfg.owner}/${this.cfg.repo}/contents/${encodeURI(repoPath)}`,
+      `/repos/${encodeURIComponent(this.cfg.owner)}/${encodeURIComponent(this.cfg.repo)}/contents/${encodeRepoPath(repoPath)}`,
       {
         method: 'PUT',
         body: JSON.stringify({

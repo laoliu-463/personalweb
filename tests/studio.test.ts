@@ -3,6 +3,7 @@ import {
   base64ToUtf8,
   createEssayTemplate,
   createKnowledgeTemplate,
+  encodeRepoPath,
   filterPublishedArticles,
   GitHubStudioClient,
   parseArticleMarkdown,
@@ -74,14 +75,25 @@ describe('studio-client 编解码与 Frontmatter 契约', () => {
     expect(filterPublishedArticles(items).map(i => i.id)).toEqual(['pub-1', 'pub-2']);
   });
 
-  it('Markdown 预览严格转义 XSS 脚本与危险链接', () => {
+  it('Markdown 预览严格转义 XSS 脚本、协议相对链接与占位符伪造攻击', () => {
     const html = renderMarkdownPreview(
-      '# 标题\n\n<script>alert(1)</script>\n\n[点我](javascript:alert(2))\n\n[安全链接](https://github.com/lonely-tenderness)',
+      '# 标题\n\n<script>alert(1)</script>\n\n[点我](javascript:alert(2))\n\n[协议相对](//evil.example/phish)\n\n`x` [伪造](@@CODE0@@) [真零字节](\u0000CODE_0\u0000)\n\n[安全链接](https://github.com/lonely-tenderness)',
     );
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('evil.example');
+    expect(html).not.toContain('href="<code>');
     expect(html).toContain('href="https://github.com/lonely-tenderness"');
+  });
+
+  it('encodeRepoPath 逐段编码特殊字符并显式拒绝空段与点段穿越', () => {
+    expect(encodeRepoPath('src/content/articles/a#b?c%d.md')).toBe(
+      'src/content/articles/a%23b%3Fc%25d.md',
+    );
+    expect(() => encodeRepoPath('../secret.md')).toThrow(/非法仓库路径段/);
+    expect(() => encodeRepoPath('src//double.md')).toThrow(/非法仓库路径段/);
+    expect(() => encodeRepoPath('src/./a.md')).toThrow(/非法仓库路径段/);
   });
 
   it('GitHubStudioClient 校验无写权限 Token 时明确报错拒绝', async () => {

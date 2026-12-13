@@ -135,17 +135,21 @@ const metaLine = [
     btn.className = 'code-copy-btn';
     btn.textContent = '复制';
     btn.setAttribute('aria-label', '复制代码');
+    btn.setAttribute('aria-live', 'polite');
     btn.addEventListener('click', async () => {
       const text = pre.innerText || pre.textContent || '';
       try {
         await navigator.clipboard.writeText(text);
         btn.textContent = '已复制';
+        btn.setAttribute('aria-label', '代码已复制到剪贴板');
         btn.dataset.copied = 'true';
       } catch {
         btn.textContent = '复制失败';
+        btn.setAttribute('aria-label', '代码复制失败');
       }
       window.setTimeout(() => {
         btn.textContent = '复制';
+        btn.setAttribute('aria-label', '复制代码');
         delete btn.dataset.copied;
       }, 1800);
     });

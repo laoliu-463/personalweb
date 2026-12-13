@@ -711,8 +711,30 @@ export function initStudioApp(): void {
     if (!confirmLeaveDirtyArticle()) return;
     localStorage.removeItem(STORAGE_KEY);
     client = null;
+    articles = [];
+    projects = [];
+    siteStatus = {
+      nowTask: { label: 'NOW', title: '', steps: [] },
+      milestones: [],
+    };
+    projectsSha = '';
+    statusSha = '';
+    activeArticleIdx = -1;
+    activeProjectIdx = 0;
+    isNewArticle = false;
     articleDirty = false;
     tokenInput.value = '';
+    artListEl.textContent = '';
+    projListEl.textContent = '';
+    milestonesContainer.textContent = '';
+    artPreview.textContent = '';
+    for (const el of workspace.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')) {
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+        el.checked = false;
+      } else {
+        el.value = '';
+      }
+    }
     workspace.hidden = true;
     authGate.hidden = false;
     toastEl.hidden = true;

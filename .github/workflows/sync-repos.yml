@@ -10,6 +10,9 @@ on:
       - 'src/lib/github.ts'
       - 'src/lib/config.mjs'
 
+permissions:
+  contents: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
