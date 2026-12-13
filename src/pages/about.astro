@@ -1,23 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
-const skills = [
-  { category: '核心语言', items: ['TypeScript', 'Rust', 'Go', 'Python', 'SQL'] },
-  { category: '框架与全栈', items: ['Astro', 'React', 'Next.js', 'Node.js', 'Tailwind CSS'] },
-  { category: '工程与基础设施', items: ['Docker', 'Vercel', 'Git / GitHub Actions', 'Vite', 'PostgreSQL'] },
-  { category: '实验偏好', items: ['Canvas 粒子', 'Web Audio API', '潮湿雨夜氛围', '水墨交互'] },
+const notes = [
+  { title: '当前阶段', text: '2028 届在校学生，Java 全栈开发方向，正在寻找实习机会。' },
+  { title: '学习方法', text: '先独自尝试，行至难处再查阅资料；学后亲手改动、延伸，能讲明原理才算真正学会。' },
+  { title: '发布标准', text: '只发布真正消化过的内容。教程项目如实标注，文章重在自己的理解与讲解。' },
 ];
 ---
-<Base title="自述 — 老刘" description="关于老刘：写代码，记想法，也记录日常。">
-  <PageIntro eyebrow="03 / A LITTLE ABOUT ME" title="你好，我是老刘。" description="一张书桌，写代码，也写生活。" />
+<Base title="自述 — 落寞的温柔" description="落寞的温柔：2028 届，Java 全栈开发方向，寻找实习机会。记录作品、知识讲解与成长。">
+  <PageIntro eyebrow="ABOUT / 自述" title="你好，我是落寞的温柔。" description="2028 届 · Java 全栈开发方向 · 寻找实习机会" />
   <div class="page-content shell about-layout">
     <section class="about-prose" aria-label="个人自述" data-reveal>
-      <p class="eyebrow">ABOUT ME</p><p class="about-lead" style="margin-top:24px">大三学生，在潮湿的光线里写代码与文章。</p>
-      <p>秋招的邮箱安静得像废弃的站台，投出去的简历大多沉在雨里，没有回音。无人问津的日子里，文字与代码成了唯一亮着的两盏灯。</p>
-      <p>相信简洁（KISS）胜于复杂，相信第一性原理，也相信在冰冷的逻辑之外，技术可以有水墨般的呼吸感与温度。</p>
-      <p class="about-signature">Lao Liu</p>
+      <p class="eyebrow">ABOUT ME</p>
+      <p class="about-lead" style="margin-top:24px">在代码与文字之间，慢慢长大。</p>
+      <p>曾循着教程完成项目，如今练习独立成码。每天留出约 2-3 小时，先独自尝试，行至难处再查阅资料；学后亲手改动、延伸，最后把所学所悟写成清晰可读的讲解。</p>
+      <p>这里不追求知识体系的完整，只记录真实的作品、尚待明了之处，以及一步一步向前走的痕迹。</p>
+      <p class="about-signature">落寞的温柔</p>
       <a class="text-link" href="https://github.com/laoliu-463" target="_blank" rel="noopener noreferrer">在 GitHub 看看我 <span>↗</span></a>
     </section>
-    <aside aria-label="技术与偏好">{skills.map(group => <section class="skill-group"><h3>{group.category}</h3><p>{group.items.join(' / ')}</p></section>)}</aside>
+    <aside aria-label="当前状态与学习方法">{notes.map(note => <section class="skill-group"><h3>{note.title}</h3><p>{note.text}</p></section>)}</aside>
   </div>
 </Base>

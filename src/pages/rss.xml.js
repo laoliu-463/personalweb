@@ -5,8 +5,8 @@ import { getSortedArticles } from '../lib/articles';
 export async function GET(context) {
   const articles = await getSortedArticles();
   return rss({
-    title: 'laoliu 的文章',
-    description: 'Lao Liu 的个人网站：文章与项目',
+    title: '落寞的温柔的文章',
+    description: '落寞的温柔的个人网站：知识讲解、文章与项目',
     site: context.site ?? 'https://example.com',
     items: articles.map((article) => ({
       title: article.data.title,
