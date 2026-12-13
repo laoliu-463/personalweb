@@ -6,8 +6,8 @@ import { getProjects, mapRepoToCard } from '../../lib/projects';
 const repos = await getProjects();
 const projects = repos.map((repo, i) => mapRepoToCard(repo, i + 1));
 ---
-<Base title="作品 — 老刘" description="代码实验、工具与持续探索中的项目。">
-  <PageIntro eyebrow="01 / PROJECTS & EXPERIMENTS" title="把想法，做出来。" description="写过的代码，做过的工具，以及还在继续的探索。" />
+<Base title="作品 — 落寞的温柔" description="真实仓库与学习项目，教程项目如实标注。">
+  <PageIntro eyebrow="01 / PROJECTS & EXPERIMENTS" title="把想法，做出来。" description="记录作品、从中所得，以及亲手改动过什么。" />
   <section class="page-content shell">
     <div class="section-heading"><div><p class="eyebrow">PROJECT ARCHIVE</p><h2>作品与实验</h2></div><span class="section-count">{projects.length} 个项目</span></div>
     <div class="project-grid">{projects.map(project => <ProjectCard {...project} />)}</div>

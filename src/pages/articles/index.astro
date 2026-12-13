@@ -6,7 +6,7 @@ import { getSortedArticles } from '../../lib/articles';
 const articles = await getSortedArticles();
 const groups = [{ title: '技术与思考', label: 'ENGINEERING & IDEAS', posts: articles.filter(a => a.data.category !== '随笔') }, { title: '日常随笔', label: 'FRAGMENTS OF LIFE', posts: articles.filter(a => a.data.category === '随笔') }];
 ---
-<Base title="文字 — 老刘" description="技术记录、个人思考与日常随笔。">
-  <PageIntro eyebrow="02 / WRITING & NOTES" title="一些文字，一些思考。" description="把做过的事记下来，也把暂时想不明白的事留在这里。" />
+<Base title="知识讲解 — 落寞的温柔" description="技术记录、个人思考与日常随笔。">
+  <PageIntro eyebrow="02 / WRITING & NOTES" title="将所学所悟，讲清楚。" description="记录曾在何处停顿、如何理解，以及尚待明了之处。" />
   <div class="page-content shell">{groups.map(group => <section class="archive-group"><div class="archive-group-heading"><div><p class="eyebrow">{group.label}</p><h2 style="margin-top:12px">{group.title}</h2></div><span class="section-count">{group.posts.length} 篇</span></div>{group.posts.length ? group.posts.map(post => <ArticleCard id={post.id} {...post.data} />) : <p class="project-description">还没有文章。</p>}</section>)}</div>
 </Base>
