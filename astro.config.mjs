@@ -7,6 +7,9 @@ export default defineConfig({
   site: 'https://lonely-tenderness.vercel.app',
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      chunkSizeWarningLimit: 700,
+    },
   },
 });
 

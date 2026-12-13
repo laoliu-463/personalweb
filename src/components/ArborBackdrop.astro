@@ -20,7 +20,7 @@ const { mode = 'ambient' } = Astro.props;
 <div class:list={['arbor-scrim', mode === 'hero' && 'arbor-scrim--hero']} id="arbor-scrim" aria-hidden="true"></div>
 
 <script>
-  import { ArborEngine } from '../lib/arbor-engine';
+  import type { ArborEngine } from '../lib/arbor-engine';
   import { PetalsCanvasController } from '../lib/petals-canvas';
 
   const root = document.querySelector<HTMLElement>('#valley');
@@ -33,6 +33,7 @@ const { mode = 'ambient' } = Astro.props;
   let petals: PetalsCanvasController | null = null;
   let inHeroViewport = true;
   let heroObserver: IntersectionObserver | null = null;
+  let mountSeq = 0;
 
   const syncScrollAndDim = () => {
     const vh = Math.max(1, window.innerHeight);
@@ -52,24 +53,10 @@ const { mode = 'ambient' } = Astro.props;
     petals?.setPaused(shouldPause);
   };
 
-  const mount = () => {
+  const mount = async () => {
     if (engine || petals) return;
-    if (canvasHost) {
-      engine = new ArborEngine({
-        container: canvasHost,
-        mode,
-        enableVirtualScroll: false,
-        onReady: () => {
-          if (root) root.dataset.running = 'true';
-        },
-        onIntroShown: () => {
-          petals?.setVisible(true);
-        },
-        onHoverChange: hovering => {
-          petals?.setGust(hovering);
-        },
-      });
-    }
+    const currentSeq = ++mountSeq;
+
     if (petalsCanvas) {
       petals = new PetalsCanvasController({ canvas: petalsCanvas, mode });
       if (mode === 'hero') petals.setVisible(true);
@@ -100,9 +87,32 @@ const { mode = 'ambient' } = Astro.props;
 
     syncScrollAndDim();
     syncPausedState();
+
+    // 按需动态加载 Three.js 紫藤引擎，避免阻塞首屏关键求职文字与导航渲染
+    if (canvasHost) {
+      const { ArborEngine: EngineCtor } = await import('../lib/arbor-engine');
+      if (currentSeq !== mountSeq) return;
+      engine = new EngineCtor({
+        container: canvasHost,
+        mode,
+        enableVirtualScroll: false,
+        onReady: () => {
+          if (root) root.dataset.running = 'true';
+        },
+        onIntroShown: () => {
+          petals?.setVisible(true);
+        },
+        onHoverChange: hovering => {
+          petals?.setGust(hovering);
+        },
+      });
+      syncScrollAndDim();
+      syncPausedState();
+    }
   };
 
   const unmount = () => {
+    mountSeq += 1;
     heroObserver?.disconnect();
     heroObserver = null;
     engine?.destroy();
@@ -111,13 +121,13 @@ const { mode = 'ambient' } = Astro.props;
     petals = null;
   };
 
-  mount();
+  void mount();
 
   window.addEventListener('scroll', syncScrollAndDim, { passive: true });
   document.addEventListener('visibilitychange', syncPausedState);
   window.addEventListener('pagehide', unmount);
   window.addEventListener('pageshow', event => {
-    if (event.persisted) mount();
+    if (event.persisted) void mount();
   });
 
   (window as unknown as Record<string, unknown>).__arbor = {
