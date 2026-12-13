@@ -1,9 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { filterPublishedArticles } from './studio-client';
 
 export type ArticleEntry = CollectionEntry<'articles'>;
+export { filterPublishedArticles };
 
 export async function getSortedArticles(): Promise<ArticleEntry[]> {
-  const articles = await getCollection('articles');
+  const articles = filterPublishedArticles(await getCollection('articles'));
   return articles.sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.id.localeCompare(b.id),
   );

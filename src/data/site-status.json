@@ -1,0 +1,46 @@
+{
+  "nowTask": {
+    "label": "NOW",
+    "title": "独立写一个 Java 小程序",
+    "steps": [
+      "查资料",
+      "自己写",
+      "调试",
+      "复盘"
+    ]
+  },
+  "milestones": [
+    {
+      "date": "2026.12",
+      "status": "进行中",
+      "title": "不看教程，独立写一个 Java 小程序",
+      "goal": "把每天 2 到 3 小时的学习落到真实编码上：先自己拆需求写代码，行至难处再查资料，完成后复盘改动。",
+      "evidenceLabel": "首个独立仓库完成后补充链接",
+      "evidenceHref": ""
+    },
+    {
+      "date": "2026.12",
+      "status": "持续迭代",
+      "title": "整理个人求职与知识讲解网站",
+      "goal": "用公开记录替代空泛自我介绍，持续输出自己真正消化过的 Java 源码拆解与项目复盘。",
+      "evidenceLabel": "查看 personalweb 记录",
+      "evidenceHref": "/projects/personalweb/"
+    },
+    {
+      "date": "下一步",
+      "status": "计划中",
+      "title": "系统补齐前端基础与前后端联调",
+      "goal": "在完成 Java 基础独立练习后补齐前端页面与接口协作能力，为完整全栈小项目做准备。",
+      "evidenceLabel": "",
+      "evidenceHref": ""
+    },
+    {
+      "date": "后续阶段",
+      "status": "规划中",
+      "title": "独立完成一个完整 Java 全栈小项目",
+      "goal": "不依赖现成教程模板，从表结构、接口设计到前端展示独立走通，并公开复盘踩坑过程。",
+      "evidenceLabel": "",
+      "evidenceHref": ""
+    }
+  ]
+}

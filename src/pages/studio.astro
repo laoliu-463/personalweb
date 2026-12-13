@@ -1,0 +1,743 @@
+---
+import '@fontsource/antonio/400.css';
+import '@fontsource/manrope/400.css';
+import '@fontsource/manrope/500.css';
+import '../styles/site.css';
+import { GITHUB_USERNAME, SITE_OWNER } from '../lib/config.mjs';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#08070a" />
+    <link rel="icon" type="image/svg+xml" href="/avatar.svg" />
+    <title>写作与发布台 — {SITE_OWNER}</title>
+  </head>
+  <body class="studio-body">
+    <!-- 锁屏鉴权界面（未持有仓库写权限 Token 时仅展示此界面） -->
+    <main class="studio-auth-shell" id="studio-auth">
+      <section class="studio-auth-card" aria-labelledby="auth-heading">
+        <p class="eyebrow">PRIVATE STUDIO / 仅站主本人可用</p>
+        <h1 id="auth-heading">{SITE_OWNER} · 写作与发布台</h1>
+        <p class="studio-auth-desc">
+          本页面不暴露在公开导航中且禁止搜索引擎收录。Token 仅保存在你当前浏览器本地，直接向你的 GitHub 仓库提交变更并触发 Vercel 自动构建。
+        </p>
+
+        <form id="auth-form" class="studio-auth-form">
+          <label class="studio-field">
+            <span>GitHub Fine-grained Token（仅需 {GITHUB_USERNAME}/personalweb 的 Contents 读写权限）</span>
+            <input
+              id="auth-token"
+              type="password"
+              autocomplete="off"
+              placeholder="github_pat_..."
+              required
+            />
+          </label>
+          <label class="studio-field">
+            <span>目标分支</span>
+            <input id="auth-branch" type="text" value="main" required />
+          </label>
+          <p class="studio-error" id="auth-error" role="alert"></p>
+          <div class="studio-auth-actions">
+            <button class="btn-primary" type="submit">验证并进入写作台</button>
+            <a
+              class="btn-secondary"
+              href="https://github.com/settings/personal-access-tokens/new"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              生成单仓库 Token ↗
+            </a>
+          </div>
+        </form>
+
+        <div class="studio-auth-foot">
+          <a href="/">← 返回公开首页</a>
+          <span>备用手机端入口：app.pagescms.org</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- 已鉴权工作台 -->
+    <div class="studio-workspace" id="studio-workspace" hidden>
+      <header class="studio-topbar">
+        <div class="studio-topbar-left">
+          <a class="brand-name" href="/">{SITE_OWNER}</a>
+          <span class="studio-repo-badge" id="studio-repo-badge">{GITHUB_USERNAME}/personalweb · main</span>
+        </div>
+
+        <nav class="studio-tabs" role="tablist" aria-label="写作台切换">
+          <button type="button" role="tab" data-studio-tab="articles" aria-selected="true">文章写作与草稿</button>
+          <button type="button" role="tab" data-studio-tab="projects" aria-selected="false">作品复盘</button>
+          <button type="button" role="tab" data-studio-tab="status" aria-selected="false">NOW 与里程碑</button>
+        </nav>
+
+        <div class="studio-topbar-right">
+          <button class="studio-btn-ghost" id="btn-refresh-all" type="button">重新同步</button>
+          <button class="studio-btn-ghost" id="btn-logout" type="button">退出并清除 Token</button>
+        </div>
+      </header>
+
+      <div class="studio-toast" id="studio-toast" role="status" hidden></div>
+
+      <!-- Tab 1: 文章写作与发布 -->
+      <section class="studio-panel" data-studio-panel="articles">
+        <aside class="studio-sidebar">
+          <div class="studio-sidebar-actions">
+            <button class="btn-primary studio-btn-sm" id="btn-new-knowledge" type="button">+ 新建知识讲解（10段模板）</button>
+            <button class="btn-secondary studio-btn-sm" id="btn-new-essay" type="button">+ 新建随笔</button>
+          </div>
+          <div class="studio-list" id="art-list"></div>
+        </aside>
+
+        <div class="studio-editor-main">
+          <div class="studio-meta-grid">
+            <label class="studio-field studio-col-span-2">
+              <span>文章标题（建议「问题 + 我的理解」）</span>
+              <input id="art-title" type="text" placeholder="例如：HashMap 为什么扩容是 2 倍：查完源码后，我这样理解" />
+            </label>
+            <label class="studio-field studio-col-span-2">
+              <span>一句问题式摘要</span>
+              <input id="art-desc" type="text" placeholder="用一两句话概括这篇讲解要回答什么问题" />
+            </label>
+            <label class="studio-field">
+              <span>文件名 Slug（英文/数字/连字符）</span>
+              <input id="art-slug" type="text" placeholder="hashmap-resize-notes" />
+            </label>
+            <label class="studio-field">
+              <span>主题分类</span>
+              <input id="art-category" type="text" list="category-presets" value="Java 集合" />
+              <datalist id="category-presets">
+                <option value="Java 集合" />
+                <option value="Java 并发" />
+                <option value="JVM 与基础" />
+                <option value="Spring 与后端" />
+                <option value="全栈实践" />
+                <option value="随笔" />
+              </datalist>
+            </label>
+            <label class="studio-field">
+              <span>标签（逗号分隔）</span>
+              <input id="art-tags" type="text" placeholder="Java, HashMap, 源码" />
+            </label>
+            <label class="studio-field">
+              <span>发布日期</span>
+              <input id="art-date" type="date" />
+            </label>
+          </div>
+
+          <div class="studio-toolbar">
+            <label class="studio-checkbox">
+              <input id="art-draft" type="checkbox" />
+              <span>草稿模式（保存后不公开显示，也不进入 RSS）</span>
+            </label>
+            <div class="studio-toolbar-right">
+              <input id="art-img-input" type="file" accept="image/*" hidden />
+              <button class="studio-btn-ghost" id="btn-upload-img" type="button">上传插图（或直接 Ctrl+V 粘贴）</button>
+            </div>
+          </div>
+
+          <div class="studio-split">
+            <label class="studio-field studio-editor-pane">
+              <span>Markdown 正文（支持直接粘贴截图自动上传）</span>
+              <textarea id="art-body" spellcheck="false" rows="20"></textarea>
+            </label>
+            <div class="studio-preview-pane">
+              <span class="studio-pane-label">实时预览</span>
+              <div class="article-prose studio-preview-box" id="art-preview"></div>
+            </div>
+          </div>
+
+          <label class="studio-field" style="margin-top: 16px;">
+            <span>文末参考来源（每行一条，仅在文章最底部以小字展示，绝不出现在首页）</span>
+            <textarea id="art-refs" rows="3" placeholder="例如：OpenJDK 8 java.util.HashMap 源码"></textarea>
+          </label>
+
+          <div class="studio-action-bar">
+            <div class="studio-action-left">
+              <button class="btn-secondary" id="art-save-draft-btn" type="button">保存为草稿</button>
+              <button class="btn-primary" id="art-publish-btn" type="button">公开发布到网站</button>
+            </div>
+            <button class="studio-btn-danger" id="art-delete-btn" type="button" hidden>删除此文章</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 作品复盘 -->
+      <section class="studio-panel" data-studio-panel="projects" hidden>
+        <aside class="studio-sidebar">
+          <div class="studio-sidebar-actions">
+            <button class="btn-primary studio-btn-sm" id="btn-new-project" type="button">+ 新增真实作品</button>
+          </div>
+          <div class="studio-list" id="proj-list"></div>
+        </aside>
+
+        <div class="studio-editor-main">
+          <div class="studio-meta-grid">
+            <label class="studio-field">
+              <span>编号</span>
+              <input id="proj-index" type="text" placeholder="01" />
+            </label>
+            <label class="studio-field">
+              <span>URL Slug</span>
+              <input id="proj-slug" type="text" placeholder="my-first-project" />
+            </label>
+            <label class="studio-field">
+              <span>项目名称</span>
+              <input id="proj-name" type="text" />
+            </label>
+            <label class="studio-field">
+              <span>年份</span>
+              <input id="proj-year" type="text" />
+            </label>
+            <label class="studio-field">
+              <span>当前状态</span>
+              <input id="proj-status" type="text" />
+            </label>
+            <label class="studio-field">
+              <span>项目类型</span>
+              <input id="proj-type" type="text" />
+            </label>
+            <label class="studio-field">
+              <span>主要技术</span>
+              <input id="proj-lang" type="text" />
+            </label>
+            <label class="studio-checkbox" style="align-self: end; padding-bottom: 10px;">
+              <input id="proj-tutorial" type="checkbox" />
+              <span>诚实标注为「教程学习项目」</span>
+            </label>
+            <label class="studio-field">
+              <span>GitHub 仓库链接</span>
+              <input id="proj-github" type="url" />
+            </label>
+            <label class="studio-field">
+              <span>在线演示链接（可选）</span>
+              <input id="proj-demo" type="url" />
+            </label>
+          </div>
+
+          <div class="studio-stack">
+            <label class="studio-field">
+              <span>一句话说明（首页与详情页摘要）</span>
+              <textarea id="proj-summary" rows="2"></textarea>
+            </label>
+            <label class="studio-field">
+              <span>补充说明</span>
+              <textarea id="proj-summary-two" rows="2"></textarea>
+            </label>
+            <label class="studio-field">
+              <span>01 / 背景与目标</span>
+              <textarea id="proj-background" rows="3"></textarea>
+            </label>
+            <label class="studio-field">
+              <span>02 / 功能概览（每行一条）</span>
+              <textarea id="proj-features" rows="3"></textarea>
+            </label>
+            <label class="studio-field">
+              <span>03 / 我负责的部分</span>
+              <textarea id="proj-my-role" rows="2"></textarea>
+            </label>
+            <label class="studio-field">
+              <span>04 / 行至难处</span>
+              <textarea id="proj-stuck-at" rows="2"></textarea>
+            </label>
+            <label class="studio-field">
+              <span>05 / 解决过程</span>
+              <textarea id="proj-resolution" rows="2"></textarea>
+            </label>
+            <label class="studio-field">
+              <span>06 / 学到了什么</span>
+              <textarea id="proj-learned" rows="2"></textarea>
+            </label>
+            <label class="studio-field">
+              <span>07 / 自己改过或准备改的地方</span>
+              <textarea id="proj-next" rows="2"></textarea>
+            </label>
+          </div>
+
+          <div class="studio-action-bar">
+            <button class="btn-primary" id="proj-save-btn" type="button">保存并发布作品数据</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: NOW 与成长里程碑 -->
+      <section class="studio-panel studio-panel--single" data-studio-panel="status" hidden>
+        <div class="studio-status-editor">
+          <h2>首屏 NOW 记录</h2>
+          <div class="studio-grid-2">
+            <label class="studio-field">
+              <span>当前正在做的事</span>
+              <input id="now-title-input" type="text" placeholder="独立写一个 Java 小程序" />
+            </label>
+            <label class="studio-field">
+              <span>循环步骤（用 → 或逗号分隔）</span>
+              <input id="now-steps-input" type="text" placeholder="查资料 → 自己写 → 调试 → 复盘" />
+            </label>
+          </div>
+
+          <div class="studio-section-head">
+            <h2>成长里程碑记录</h2>
+            <button class="btn-secondary studio-btn-sm" id="btn-add-milestone" type="button">+ 新增一条阶段记录</button>
+          </div>
+          <div id="milestones-editor" class="studio-stack"></div>
+
+          <div class="studio-action-bar">
+            <button class="btn-primary" id="status-save-btn" type="button">保存并发布 NOW 与里程碑</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      import { initStudioApp } from '../lib/studio-ui';
+      initStudioApp();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .studio-body {
+    background: var(--color-bg);
+    color: var(--color-cream);
+    min-height: 100vh;
+  }
+
+  .studio-body [hidden] {
+    display: none !important;
+  }
+
+  .studio-auth-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+
+  .studio-auth-card {
+    width: min(560px, 100%);
+    padding: 36px 38px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-strong);
+  }
+
+  .studio-auth-card h1 {
+    margin-top: 12px;
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 400;
+  }
+
+  .studio-auth-desc {
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--color-cream-soft);
+  }
+
+  .studio-auth-form {
+    margin-top: 24px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .studio-auth-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .studio-auth-foot {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-line);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-cream-muted);
+  }
+
+  .studio-error {
+    color: var(--color-rose);
+    font-size: 13px;
+    min-height: 1.2em;
+  }
+
+  .studio-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--color-line);
+    background: rgba(8, 7, 10, 0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .studio-topbar-left,
+  .studio-topbar-right,
+  .studio-tabs {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .studio-repo-badge {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    color: var(--color-lilac-soft);
+  }
+
+  .studio-tabs button {
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    background: transparent;
+    color: var(--color-cream-soft);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .studio-tabs button[aria-selected="true"] {
+    background: var(--color-cream);
+    color: var(--color-ink-dark);
+    border-color: var(--color-cream);
+    font-weight: 500;
+  }
+
+  .studio-btn-ghost {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line);
+    background: transparent;
+    color: var(--color-cream-soft);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .studio-btn-ghost:hover {
+    border-color: var(--color-line-strong);
+    color: var(--color-cream);
+  }
+
+  .studio-btn-danger {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 127, 176, 0.45);
+    background: rgba(216, 70, 110, 0.14);
+    color: var(--color-rose);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .studio-btn-sm {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+    width: 100%;
+  }
+
+  .studio-toast {
+    margin: 14px 28px 0;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line-strong);
+    background: rgba(156, 123, 224, 0.14);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.5px;
+  }
+
+  .studio-toast[data-state="error"] {
+    border-color: rgba(255, 127, 176, 0.6);
+    background: rgba(216, 70, 110, 0.18);
+    color: #ffd6e6;
+  }
+
+  .studio-toast a {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-lilac-soft);
+    text-decoration: underline;
+  }
+
+  .studio-panel {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    min-height: calc(100vh - 68px);
+  }
+
+  .studio-panel--single {
+    grid-template-columns: minmax(0, 880px);
+    justify-content: center;
+    padding: 28px 24px 64px;
+  }
+
+  .studio-sidebar {
+    border-right: 1px solid var(--color-line);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: rgba(12, 10, 18, 0.56);
+  }
+
+  .studio-sidebar-actions {
+    display: grid;
+    gap: 10px;
+  }
+
+  .studio-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .studio-list-item {
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line);
+    background: transparent;
+    display: grid;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .studio-list-item[data-active="true"] {
+    border-color: var(--color-lilac-soft);
+    background: rgba(156, 123, 224, 0.14);
+  }
+
+  .studio-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .studio-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+  }
+
+  .studio-pill--draft {
+    background: rgba(240, 160, 96, 0.18);
+    color: var(--color-peach-soft);
+  }
+
+  .studio-pill--pub {
+    background: rgba(156, 123, 224, 0.22);
+    color: var(--color-lilac-soft);
+  }
+
+  .studio-item-date,
+  .studio-item-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-cream-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .studio-list-item strong {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-cream);
+    line-height: 1.45;
+  }
+
+  .studio-editor-main {
+    padding: 24px 28px 64px;
+    min-width: 0;
+  }
+
+  .studio-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+  }
+
+  .studio-col-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .studio-field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .studio-field > span,
+  .studio-pane-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-cream-muted);
+  }
+
+  .studio-field input[type="text"],
+  .studio-field input[type="password"],
+  .studio-field input[type="date"],
+  .studio-field input[type="url"],
+  .studio-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line);
+    background: rgba(15, 13, 21, 0.9);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .studio-field textarea {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    resize: vertical;
+  }
+
+  .studio-field input:focus,
+  .studio-field textarea:focus {
+    outline: none;
+    border-color: var(--color-lilac-soft);
+  }
+
+  .studio-toolbar {
+    margin-block: 16px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .studio-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--color-cream-soft);
+    cursor: pointer;
+  }
+
+  .studio-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .studio-preview-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .studio-preview-box {
+    flex: 1;
+    min-height: 440px;
+    max-height: 620px;
+    overflow-y: auto;
+    padding: 20px 24px;
+    font-size: 15px;
+  }
+
+  .studio-stack {
+    display: grid;
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .studio-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .studio-milestone-card {
+    padding: 18px 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    display: grid;
+    gap: 12px;
+  }
+
+  .studio-section-head {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .studio-section-head .studio-btn-sm {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .studio-status-editor h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 24px;
+    margin-bottom: 14px;
+  }
+
+  .studio-action-bar {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .studio-action-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 960px) {
+    .studio-panel,
+    .studio-split,
+    .studio-meta-grid,
+    .studio-grid-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .studio-sidebar {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .studio-editor-main {
+      padding: 20px 16px 48px;
+    }
+  }
+</style>

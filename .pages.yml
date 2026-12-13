@@ -1,0 +1,162 @@
+# Pages CMS 配置文件（免费开源备选手机端/网页端入口：https://app.pagescms.org）
+# 与站内 /studio/ 写作台读写完全同一份 GitHub 仓库内容，零依赖零入侵。
+
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: articles
+    label: 知识讲解与随笔
+    type: collection
+    path: src/content/articles
+    view:
+      fields: [title, category, pubDate, draft]
+    fields:
+      - name: title
+        label: 标题（问题 + 我的理解）
+        type: string
+        required: true
+      - name: description
+        label: 一句问题式摘要
+        type: string
+        required: true
+      - name: pubDate
+        label: 发布日期
+        type: date
+        required: true
+      - name: updatedDate
+        label: 修订日期
+        type: date
+      - name: category
+        label: 主题分类
+        type: select
+        options:
+          values: [Java 集合, Java 并发, JVM 与基础, Spring 与后端, 全栈实践, 随笔]
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: draft
+        label: 草稿（勾选后不公开展示）
+        type: boolean
+        default: true
+      - name: references
+        label: 文末参考来源
+        type: string
+        list: true
+      - name: body
+        label: 正文
+        type: rich-text
+
+  - name: siteStatus
+    label: NOW 与成长里程碑
+    type: file
+    path: src/data/site-status.json
+    fields:
+      - name: nowTask
+        label: 当前 NOW 状态
+        type: object
+        fields:
+          - name: label
+            label: 标识
+            type: string
+          - name: title
+            label: 正在做的事
+            type: string
+          - name: steps
+            label: 阶段步骤
+            type: string
+            list: true
+      - name: milestones
+        label: 成长里程碑
+        type: object
+        list: true
+        fields:
+          - name: date
+            label: 日期或阶段
+            type: string
+          - name: status
+            label: 状态
+            type: string
+          - name: title
+            label: 标题
+            type: string
+          - name: goal
+            label: 目标
+            type: string
+          - name: evidenceLabel
+            label: 证据文字
+            type: string
+          - name: evidenceHref
+            label: 证据链接
+            type: string
+
+  - name: projects
+    label: 真实作品复盘
+    type: file
+    path: src/data/projects.json
+    fields:
+      - name: items
+        label: 真实作品列表
+        type: object
+        list: true
+        fields:
+          - name: slug
+            label: Slug
+            type: string
+          - name: index
+            label: 编号
+            type: string
+          - name: name
+            label: 项目名
+            type: string
+          - name: year
+            label: 年份
+            type: string
+          - name: status
+            label: 状态
+            type: string
+          - name: type
+            label: 类型
+            type: string
+          - name: isTutorial
+            label: 教程学习项目
+            type: boolean
+          - name: summary
+            label: 一句话说明
+            type: string
+          - name: summaryTwo
+            label: 补充说明
+            type: string
+          - name: background
+            label: 背景与目标
+            type: string
+          - name: features
+            label: 功能概览
+            type: string
+            list: true
+          - name: myRole
+            label: 我负责的部分
+            type: string
+          - name: stuckAt
+            label: 行至难处
+            type: string
+          - name: resolution
+            label: 解决过程
+            type: string
+          - name: learned
+            label: 学到了什么
+            type: string
+          - name: customizedOrNext
+            label: 改过或准备改的地方
+            type: string
+          - name: github
+            label: GitHub 链接
+            type: string
+          - name: demo
+            label: 在线链接
+            type: string
+          - name: language
+            label: 主要技术
+            type: string

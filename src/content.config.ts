@@ -9,10 +9,11 @@ const articles = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
-    category: z.string().default('Java 源码'),
+    category: z.string().default('Java 集合'),
     tags: z.array(z.string()).default([]),
     cover: z.string().optional(),
     mood: z.string().optional(),
+    draft: z.boolean().default(false),
     references: z.array(z.string()).default([]),
   }),
 });
